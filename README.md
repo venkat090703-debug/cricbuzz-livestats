@@ -26,9 +26,7 @@ questions** (beginner → advanced), interactive **Plotly** charts and full
 
 ### 🏠 Home (`main.py`)
 - KPI cards from the database: players, matches, teams, venues, series (and matches per data source).
-- Problem statement, five business use cases (expandable), tools used, how to use each page,
-  folder structure and setup summary.
-- Navigation buttons to every page.
+- Navigation buttons to every page and a short guide to what each page does.
 
 ### 🔴 Live Matches
 - Tabs **Live | Recent | Upcoming** with match cards: series, description, teams + scores,

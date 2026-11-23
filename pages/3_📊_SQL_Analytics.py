@@ -13,8 +13,14 @@ from utils.db_connection import (  # noqa: E402
     MAX_PLAYGROUND_ROWS,
     DatabaseError,
     get_schema,
+    run_query,
     run_read_only_query,
     timed_query,
+)
+from utils.drilldowns import (  # noqa: E402
+    chart_point_to_cell,
+    drillable_columns,
+    find_drill,
 )
 from utils.queries import (  # noqa: E402
     LEVELS,
@@ -29,12 +35,13 @@ from utils.ui import (  # noqa: E402
     download_csv,
     require_database,
     setup_page,
-    show_chart,
     show_error,
+    show_popup,
 )
 
 LEVEL_ICONS = {"Beginner": "🟢", "Intermediate": "🟡", "Advanced": "🔴"}
 TABLE_HEIGHT = 740  # about 20 rows visible; the rest scroll inside the table
+DRILL_HELP = "🔍 Click a cell to see the records behind it"
 EXAMPLE_SQL = """-- Example: wins per format for India
 SELECT m.match_format, COUNT(*) AS wins
 FROM matches m
@@ -112,19 +119,122 @@ def render_question(question: dict) -> None:
     if frame.empty:
         st.warning("The query ran successfully but returned no rows.")
         return
+    qid = question["id"]
+    nonce = st.session_state.get("drill_nonce", 0)  # changes when a pop-up closes
+    clickable = drillable_columns(qid, list(frame.columns))
+    hint = "👆 **Click any cell** to open a pop-up with the records behind it"
+    st.info(hint + (" - or click a bar / point in the chart." if question.get("chart") else "."))
     visible = (TABLE_HEIGHT - 38) // 35
     if len(frame) > visible:
         st.caption(
             f"📜 All **{len(frame):,}** rows are in the table below. Scroll inside it to see "
             "them all, use ⛶ (top-right of the table) for full screen, or download the CSV."
         )
+    table_key = f"table_{qid}_{nonce}"
     st.dataframe(
-        frame, hide_index=True, width="stretch", height=min(TABLE_HEIGHT, 38 + 35 * len(frame))
+        frame,
+        hide_index=True,
+        width="stretch",
+        height=min(TABLE_HEIGHT, 38 + 35 * len(frame)),
+        key=table_key,
+        on_select=lambda: _table_clicked(qid, table_key),
+        selection_mode="single-cell",
+        column_config={c: st.column_config.Column(help=DRILL_HELP) for c in clickable},
     )
     fig = chart_from_config(frame, question.get("chart"))
     if fig is not None:
-        st.markdown("**📈 Chart**")
-        show_chart(fig, key=f"chart_{question['id']}")
+        st.markdown("**📈 Chart** - click a bar or point to drill down")
+        chart_key = f"chart_{qid}_{nonce}"
+        st.plotly_chart(
+            fig,
+            width="stretch",
+            theme=None,
+            key=chart_key,
+            on_select=lambda: _chart_clicked(qid, chart_key, question.get("chart"), frame),
+            selection_mode="points",
+        )
+    request = st.session_state.get("drill_request")
+    if request and request["q"] == qid:
+        open_drill(question, frame, request, result["values"])
+
+
+# ---------------------------------------------------------------------------
+# Drill-down pop-ups
+# ---------------------------------------------------------------------------
+def _table_clicked(qid: int, table_key: str) -> None:
+    """Table selection callback: remember which cell was clicked."""
+    event = st.session_state.get(table_key) or {}
+    cells = (event.get("selection") or {}).get("cells") or []
+    if cells:
+        row, column = cells[0]
+        st.session_state["drill_request"] = {"q": qid, "row": int(row), "column": column}
+
+
+def _chart_clicked(qid: int, chart_key: str, config: dict, frame: pd.DataFrame) -> None:
+    """Chart selection callback: turn the clicked point into a drill request."""
+    event = st.session_state.get(chart_key) or {}
+    points = (event.get("selection") or {}).get("points") or []
+    if not points:
+        return
+    cell = chart_point_to_cell(points[0], config, frame.reset_index(drop=True))
+    if cell:
+        st.session_state["drill_request"] = {"q": qid, **cell}
+
+
+def close_drill() -> None:
+    """Forget the open pop-up and reset table/chart selections (new widget keys)."""
+    st.session_state.pop("drill_request", None)
+    st.session_state["drill_nonce"] = st.session_state.get("drill_nonce", 0) + 1
+
+
+def open_drill(question: dict, frame: pd.DataFrame, request: dict, values: dict) -> None:
+    """Run the drill-down query for the clicked cell and show it in a pop-up."""
+    if "category" in request:  # pie slice of counts -> the result rows in that slice
+        column, label = request["column"], request["category"]
+        detail = frame[frame[column].astype(str) == str(label)]
+        show_popup(f"🔎 {label}", detail, f"{column} = {label}", close_drill)
+        return
+    if request["row"] >= len(frame):
+        close_drill()
+        return
+    column = request["column"]
+    row = frame.iloc[request["row"]].to_dict()
+    found = find_drill(question["id"], column, row)
+    if not found:
+        st.toast("There are no further details for this cell.", icon="ℹ️")
+        close_drill()
+        return
+    drill, row = found
+    params = drill.bind(row)
+    if drill.question_params:
+        params.update(build_params(question, values))
+    try:
+        detail = run_query(drill.sql, params)
+    except DatabaseError as exc:
+        show_error(exc, "Could not load the details")
+        close_drill()
+        return
+    show_popup(
+        drill.describe(row),
+        detail,
+        f"{column} = {row.get(column)}",
+        close_drill,
+        sql=drill.sql,
+        params=params,
+    )
+
+
+def _summary_clicked(summary: pd.DataFrame) -> None:
+    """Run-all row click: jump to that question (and keep its result ready)."""
+    rows = ((st.session_state.get("summary_table") or {}).get("selection") or {}).get("rows")
+    if not rows:
+        return
+    qid = int(summary.iloc[rows[0]]["Q"])
+    question = next(q for q in QUESTIONS if q["id"] == qid)
+    st.session_state["sql_level"] = "All"
+    st.session_state["sql_question_All"] = question_label(question)
+    close_drill()
+    st.toast(f"Q{qid} is open in the ❓ Question tab", icon="👉")
 
 
 def render_run_all() -> None:
@@ -171,7 +281,16 @@ def render_run_all() -> None:
         c1.metric("Passed", f"{passed}/{len(summary)}")
         c2.metric("Total rows", f"{int(summary['Rows returned'].sum()):,}")
         c3.metric("Total time", f"{summary['Time (ms)'].fillna(0).sum():.0f} ms")
-        st.dataframe(summary, hide_index=True, width="stretch", height=38 + 35 * len(summary))
+        st.caption("👆 Click a row to open that question in the **❓ Question** tab.")
+        st.dataframe(
+            summary,
+            hide_index=True,
+            width="stretch",
+            height=38 + 35 * len(summary),
+            key="summary_table",
+            on_select=lambda: _summary_clicked(summary),
+            selection_mode="single-row",
+        )
         download_csv(summary, "all_queries_summary.csv", key="dl_summary")
 
 
@@ -223,6 +342,7 @@ def render_playground() -> None:
 def _go_to(select_key: str, label: str) -> None:
     """Button callback: point the question select box at another question."""
     st.session_state[select_key] = label
+    close_drill()
 
 
 def question_nav(labels: list[str], index: int, select_key: str) -> None:
@@ -240,6 +360,7 @@ def question_nav(labels: list[str], index: int, select_key: str) -> None:
         f"Question {index + 1} of {len(labels)}",
         labels,
         key=select_key,
+        on_change=close_drill,
     )
     next_col.button(
         "Next ➡️",

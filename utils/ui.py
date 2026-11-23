@@ -388,6 +388,73 @@ def show_chart(fig: go.Figure | None, key: str | None = None) -> None:
         st.plotly_chart(fig, width="stretch", theme=None, key=key)
 
 
+# ---------------------------------------------------------------------------
+# Pop-ups (drill-down dialogs)
+# ---------------------------------------------------------------------------
+POPUP_ROWS = 5  # rows visible in a pop-up table (plus the header); the rest scroll
+POPUP_HEIGHT = 38 + 35 * POPUP_ROWS
+
+
+def popup_nonce(scope: str) -> int:
+    """Counter used in table/chart keys; bumping it clears their click selection."""
+    return st.session_state.get(f"_popup_nonce_{scope}", 0)
+
+
+def reset_popup(scope: str) -> None:
+    """Close callback: new widget keys, so the clicked row/cell is unselected."""
+    st.session_state[f"_popup_nonce_{scope}"] = popup_nonce(scope) + 1
+
+
+def show_popup(
+    title: str,
+    detail: pd.DataFrame,
+    clicked: str,
+    on_close,
+    sql: str | None = None,
+    params: dict | None = None,
+    empty_message: str = "No matching records.",
+) -> None:
+    """Modal pop-up listing records: 5 rows visible (scroll for more), SQL, CSV, Close.
+
+    Args:
+        title: Dialog title.
+        detail: Records to list.
+        clicked: What the user clicked (shown as a caption).
+        on_close: Callback run when the pop-up is closed or dismissed.
+        sql, params: Optional query shown in a "SQL behind this pop-up" expander.
+        empty_message: Shown when ``detail`` is empty.
+    """
+
+    @st.dialog(title, width="large", on_dismiss=on_close)
+    def popup() -> None:
+        st.caption(f"You clicked **{clicked}** → **{len(detail):,}** record(s)")
+        if detail.empty:
+            st.info(empty_message, icon="ℹ️")
+        else:
+            st.dataframe(
+                detail,
+                hide_index=True,
+                width="stretch",
+                height=POPUP_HEIGHT if len(detail) > POPUP_ROWS else "auto",
+            )
+            if len(detail) > POPUP_ROWS:
+                st.caption(f"⬇️ Scroll inside the table to see all {len(detail):,} records.")
+        if sql:
+            with st.expander("🧾 SQL behind this pop-up"):
+                st.code(sql.strip(), language="sql")
+                st.caption(f"Parameters: {params}")
+        left, right = st.columns(2)
+        with left:
+            if not detail.empty:
+                download_csv(detail, "details.csv", key="popup_csv")
+        with right:
+            if st.button("✖ Close", type="primary", width="stretch", key="popup_close"):
+                on_close()
+                st.rerun()
+
+    popup()
+
+
 def download_csv(frame: pd.DataFrame, file_name: str, key: str | None = None) -> None:
     """Show a 'Download CSV' button for a DataFrame."""
     st.download_button(

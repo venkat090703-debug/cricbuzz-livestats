@@ -17,7 +17,15 @@ import streamlit as st  # noqa: E402
 from utils import api_client as api  # noqa: E402
 from utils import crud, etl  # noqa: E402
 from utils.db_connection import DatabaseError, run_query  # noqa: E402
-from utils.ui import require_database, setup_page, show_error  # noqa: E402
+from utils.drilldowns import find_drill  # noqa: E402
+from utils.ui import (  # noqa: E402
+    popup_nonce,
+    require_database,
+    reset_popup,
+    setup_page,
+    show_error,
+    show_popup,
+)
 
 NONE_LABEL = "- None -"
 
@@ -217,15 +225,49 @@ def read_tab(entity: str) -> None:
         f"Showing {first}-{first + len(frame) - 1 if total else 0} of "
         f"**{total:,}** {entity.lower()}"
     )
-    st.dataframe(
-        frame, hide_index=True, width="stretch", height=min(600, 38 + 35 * max(len(frame), 1))
+    st.caption(f"👆 Click a row to see the records linked to that {config['singular']}.")
+    event = st.dataframe(
+        frame,
+        hide_index=True,
+        width="stretch",
+        height=min(600, 38 + 35 * max(len(frame), 1)),
+        key=f"read_{entity}_{popup_nonce('crud')}",
+        on_select="rerun",
+        selection_mode="single-row",
     )
     with st.expander("🧾 SQL executed"):
         st.code(sql, language="sql")
         st.caption(f"Parameters: {params}")
+    rows = event.selection.rows if event else []
+    if rows:
+        linked_records_popup(frame.iloc[rows[0]].to_dict())
 
     if entity == "Players":
         cricbuzz_search(search)
+
+
+def linked_records_popup(row: dict) -> None:
+    """Pop-up for a clicked Read row: career, matches or scorecard linked to it."""
+    found = find_drill(0, "", row)  # generic rules: player / team / venue / match
+    if not found:
+        reset_popup("crud")
+        return
+    drill, row = found
+    params = drill.bind(row)
+    try:
+        detail = run_query(drill.sql, params)
+    except DatabaseError as exc:
+        show_error(exc)
+        return
+    show_popup(
+        drill.describe(row),
+        detail,
+        str(row["_value"]),
+        lambda: reset_popup("crud"),
+        sql=drill.sql,
+        params=params,
+        empty_message="No linked records yet (e.g. no matches or career stats saved).",
+    )
 
 
 def cricbuzz_search(search: str) -> None:

@@ -17,15 +17,62 @@ import streamlit as st  # noqa: E402
 from utils import api_client as api  # noqa: E402
 from utils import etl  # noqa: E402
 from utils.db_connection import DatabaseError, run_query  # noqa: E402
+from utils.drilldowns import PLAYER, TEAM  # noqa: E402
 from utils.queries import get_question  # noqa: E402
 from utils.ui import (  # noqa: E402
     bar_chart,
     download_csv,
+    popup_nonce,
+    reset_popup,
     setup_page,
     show_chart,
     show_error,
+    show_popup,
     show_source_note,
 )
+
+POPUP_SCOPE = "top_stats"
+NOT_SAVED = (
+    "This {kind} is not saved in your database yet. To add a player, open "
+    "**🛠️ CRUD Operations → Players → 📖 Read**, search the name and click **⬇️ Import**."
+)
+
+
+def _close_popup() -> None:
+    reset_popup(POPUP_SCOPE)
+
+
+def clickable_table(table: pd.DataFrame, name_col: str | None, key: str, kind: str = "player"):
+    """Leaderboard table where clicking a row opens that player's (or team's) pop-up."""
+    st.caption(f"👆 Click a row to see the {kind}'s details from the database.")
+    event = st.dataframe(
+        table,
+        hide_index=True,
+        width="stretch",
+        height=420,
+        key=f"{key}_{popup_nonce(POPUP_SCOPE)}",
+        on_select="rerun",
+        selection_mode="single-row",
+    )
+    rows = event.selection.rows if event else []
+    if rows and name_col and name_col in table.columns:
+        name = str(table.iloc[rows[0]][name_col])
+        drill = TEAM if kind == "team" else PLAYER
+        param = "team" if kind == "team" else "name"
+        try:
+            detail = run_query(drill.sql, {param: name})
+        except DatabaseError as exc:
+            show_error(exc)
+            return
+        show_popup(
+            drill.describe({"_value": name}),
+            detail,
+            name,
+            _close_popup,
+            sql=drill.sql,
+            params={param: name},
+            empty_message=NOT_SAVED.format(kind=kind),
+        )
 
 # Which API column holds the headline number for each stat (first match wins).
 VALUE_COLUMNS = {
@@ -142,12 +189,12 @@ def render_stat(stat_label: str, stat_key: str, fmt: str, key: str) -> None:
     else:
         st.caption("🌐 Source: Cricbuzz Cricket API (RapidAPI)")
 
+    name_col = pick_column(table, NAME_COLUMNS) or table.columns[0]
     left, right = st.columns([1.1, 1])
     with left:
-        st.dataframe(table, hide_index=True, width="stretch", height=420)
+        clickable_table(table, name_col, key=f"tbl_{key}")
         download_csv(table, f"{stat_key}_{fmt}.csv", key=f"dl_{key}")
     with right:
-        name_col = pick_column(table, NAME_COLUMNS) or table.columns[0]
         if value_col and value_col in table.columns:
             chart_data = table[[name_col, value_col]].copy()
             chart_data[value_col] = pd.to_numeric(chart_data[value_col], errors="coerce")
@@ -192,7 +239,12 @@ def render_rankings(fmt: str) -> None:
         st.caption(f"🌐 ICC {choice} rankings - {fmt} (Cricbuzz API)")
         left, right = st.columns([1.1, 1])
         with left:
-            st.dataframe(table, hide_index=True, width="stretch", height=420)
+            clickable_table(
+                table,
+                pick_column(table, ["Name", "Player", "Team"]),
+                key=f"tbl_rank_{labels[choice]}_{fmt}",
+                kind="team" if choice == "Teams" else "player",
+            )
             download_csv(table, f"icc_{labels[choice]}_{fmt}.csv", key="dl_rank")
         with right:
             if "Rating" in table.columns:
@@ -216,7 +268,7 @@ def render_rankings(fmt: str) -> None:
         try:
             frame = run_query(get_question(21)["sql"])
             frame = frame[frame["format"] == fmt]
-            st.dataframe(frame, hide_index=True, width="stretch")
+            clickable_table(frame, "full_name", key=f"tbl_rank_db_{fmt}")
         except DatabaseError as db_exc:
             show_error(db_exc)
 

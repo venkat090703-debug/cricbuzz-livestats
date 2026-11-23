@@ -46,17 +46,25 @@ questions** (beginner → advanced), interactive **Plotly** charts and full
 - **Bowling**: most wickets, best bowling (innings), best economy.
 - Each stat: sortable table, CSV download and a horizontal top-10 bar chart.
 - **Rankings**: ICC batting / bowling / all-rounder / team rankings.
+- Click a row in any leaderboard or ranking to open a pop-up with that player's (or team's)
+  details from the database.
 - **Player search**: profile card (country, role, styles, DOB, teams), career batting and
   bowling tables per format and a runs-by-format chart.
 - API unavailable → the same stats are computed from the database and labelled
   **"Showing database data"**.
 
 ### 📊 SQL Analytics
-- Sidebar filters: difficulty (Beginner / Intermediate / Advanced / All) and question.
+- Difficulty filter in the sidebar; **⬅️ Previous / Next ➡️** buttons and a question list on
+  the page.
 - For each question: full question text, the SQL (expandable), adjustable parameters
   (e.g. look-back days for Q2), **Run** button, results table with row count and execution
   time, **CSV download** and an automatic chart.
-- **Run all 25** button with a pass/fail summary table.
+- **Drill-down pop-ups**: click any cell (or a bar / point in the chart) to see the records
+  behind it. Example: Q6 *Unknown = 44* lists those 44 players, Q5 *India = 78* lists the
+  78 wins, Q12 *home_wins* lists only home wins, a player name opens their profile and
+  career. The pop-up shows 5 rows (scroll for the rest), the SQL it ran, a CSV download and a
+  **✖ Close** button. Rules live in `utils/drilldowns.py`.
+- **Run all 25** button with a pass/fail summary table (click a row to open that question).
 - **SQL playground**: run your own `SELECT` / `WITH` query (anything else is rejected and the
   query runs in a read-only session) with the database schema shown for reference.
 
@@ -66,7 +74,9 @@ questions** (beginner → advanced), interactive **Plotly** charts and full
 - Forms with proper widgets (drop-downs filled from the database, date pickers, number inputs)
   and validation (required fields, ranges, duplicate IDs, both teams different, winner must
   be one of the teams, etc.).
-- Read: search, filters (country, role, team, format, status, source) and pagination.
+- Read: search, filters (country, role, team, format, status, source) and pagination. Click a
+  row for a pop-up of linked records (a player's career, a team's or venue's matches, a
+  match's scorecard).
 - Players → Read also searches **every real player on Cricbuzz** (`/stats/v1/player/search`,
   1 API request per new name, then reused). Players not yet in the database can be imported
   with one click (profile + career stats, up to 3 requests); they are saved with
@@ -432,3 +442,4 @@ It covers:
 | `test_queries.py` | all 25 questions return rows; playground blocks writes; read-only session |
 | `test_crud.py` | create/read/update/delete, every validation rule, cascade and protected deletes |
 | `test_pages.py` | every Streamlit page loads; Live, SQL, CRUD and Top Stats interactions |
+| `test_drilldowns.py` | every cell of all 25 questions opens a working pop-up; counts match the lists |

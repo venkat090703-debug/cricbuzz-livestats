@@ -206,6 +206,16 @@ def _real(name: str):
     return json.loads((ROOT / "tests" / "real_samples" / f"{name}.json").read_text("utf-8"))
 
 
+def cricbuzz_table(at: AppTest):
+    """The '🌐 Real players on Cricbuzz' table on the CRUD Read tab."""
+    found = [d.value for d in at.dataframe if "In database" in d.value.columns]
+    assert found, (
+        [list(d.value.columns) for d in at.dataframe],
+        texts(at.warning) + texts(at.info) + texts(at.error),
+    )
+    return found[0]
+
+
 @pytest.fixture
 def kohli_cleanup():
     yield
@@ -225,7 +235,7 @@ def test_crud_page_finds_and_imports_real_cricbuzz_player(api_cache, kohli_clean
     at = open_page("crud")
     at.text_input(key="search_Players").set_value("kohli").run()
     assert_clean(at)
-    cricbuzz = at.dataframe[1].value
+    cricbuzz = cricbuzz_table(at)
     assert "Virat Kohli" in set(cricbuzz["Name"])
     assert set(cricbuzz["In database"]) == {"➖ not yet"}
 
@@ -244,7 +254,7 @@ def test_crud_page_finds_and_imports_real_cricbuzz_player(api_cache, kohli_clean
     assert not run_query("SELECT 1 FROM player_career_stats WHERE player_id = 1413").empty
     # The local search now finds him, and Cricbuzz marks him as already saved.
     assert "Virat Kohli" in set(at.dataframe[0].value["full_name"])
-    assert "✅ yes" in set(at.dataframe[1].value["In database"])
+    assert "✅ yes" in set(cricbuzz_table(at)["In database"])
 
 
 def test_crud_page_blocks_team_delete():

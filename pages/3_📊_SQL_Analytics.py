@@ -34,6 +34,7 @@ from utils.ui import (  # noqa: E402
 )
 
 LEVEL_ICONS = {"Beginner": "🟢", "Intermediate": "🟡", "Advanced": "🔴"}
+TABLE_HEIGHT = 740  # about 20 rows visible; the rest scroll inside the table
 EXAMPLE_SQL = """-- Example: wins per format for India
 SELECT m.match_format, COUNT(*) AS wins
 FROM matches m
@@ -111,7 +112,15 @@ def render_question(question: dict) -> None:
     if frame.empty:
         st.warning("The query ran successfully but returned no rows.")
         return
-    st.dataframe(frame, hide_index=True, width="stretch", height=min(420, 38 + 35 * len(frame)))
+    visible = (TABLE_HEIGHT - 38) // 35
+    if len(frame) > visible:
+        st.caption(
+            f"📜 All **{len(frame):,}** rows are in the table below. Scroll inside it to see "
+            "them all, use ⛶ (top-right of the table) for full screen, or download the CSV."
+        )
+    st.dataframe(
+        frame, hide_index=True, width="stretch", height=min(TABLE_HEIGHT, 38 + 35 * len(frame))
+    )
     fig = chart_from_config(frame, question.get("chart"))
     if fig is not None:
         st.markdown("**📈 Chart**")
@@ -211,6 +220,38 @@ def render_playground() -> None:
             download_csv(frame, "playground_results.csv", key="dl_playground")
 
 
+def _go_to(select_key: str, label: str) -> None:
+    """Button callback: point the question select box at another question."""
+    st.session_state[select_key] = label
+
+
+def question_nav(labels: list[str], index: int, select_key: str) -> None:
+    """Previous / jump-to / Next controls above the question."""
+    prev_col, jump_col, next_col = st.columns([1, 3, 1], vertical_alignment="bottom")
+    prev_col.button(
+        "⬅️ Previous",
+        key="q_prev",
+        width="stretch",
+        disabled=index == 0,
+        on_click=_go_to,
+        args=(select_key, labels[max(index - 1, 0)]),
+    )
+    jump_col.selectbox(
+        f"Question {index + 1} of {len(labels)}",
+        labels,
+        key=select_key,
+    )
+    next_col.button(
+        "Next ➡️",
+        key="q_next",
+        width="stretch",
+        disabled=index == len(labels) - 1,
+        on_click=_go_to,
+        args=(select_key, labels[min(index + 1, len(labels) - 1)]),
+    )
+    st.divider()
+
+
 def main() -> None:
     """Render the SQL Analytics page."""
     setup_page(
@@ -226,11 +267,16 @@ def main() -> None:
         level = st.radio("Difficulty", ["All", *LEVELS], key="sql_level")
         available = questions_by_level(level)
         labels = [question_label(q) for q in available]
-        choice = st.selectbox("Question", labels, key=f"sql_question_{level}")
-    question = available[labels.index(choice)]
+        st.caption("Pick the question with the ⬅️ / ➡️ buttons or the list on the page.")
+    select_key = f"sql_question_{level}"
+    if st.session_state.get(select_key) not in labels:
+        st.session_state[select_key] = labels[0]
+    index = labels.index(st.session_state[select_key])
+    question = available[index]
 
     tabs = st.tabs(["❓ Question", "🚀 Run all 25", "🧪 SQL playground"])
     with tabs[0]:
+        question_nav(labels, index, select_key)
         try:
             render_question(question)
         except Exception as exc:  # never show a traceback

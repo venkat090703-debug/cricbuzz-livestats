@@ -88,8 +88,22 @@ def test_sql_page_runs_questions_and_playground():
     assert_clean(at)
     assert len(at.dataframe[0].value) > 0
 
+    # Previous / Next buttons move through the questions.
+    assert button(at, key="q_prev").disabled
+    button(at, key="q_next").click().run()
+    assert_clean(at)
+    assert "Q2 " in at.selectbox(key="sql_question_All").value
+    assert any("Q2." in m for m in texts(at.markdown))
+    button(at, key="q_prev").click().run()
+    assert "Q1 " in at.selectbox(key="sql_question_All").value
+
+    # Q1 shows every row, with a hint to scroll when there are many.
+    assert len(at.dataframe[0].value) == int(
+        run_query("SELECT COUNT(*) AS n FROM players WHERE country = 'India'").n[0]
+    )
+
     at.sidebar.radio(key="sql_level").set_value("Advanced").run()
-    box = at.sidebar.selectbox(key="sql_question_Advanced")
+    box = at.selectbox(key="sql_question_Advanced")
     box.set_value(next(o for o in box.options if "Q22" in o)).run()
     at.number_input(key="param_22_years").set_value(2).run()
     button(at, key="run_22").click().run()

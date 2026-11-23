@@ -14,6 +14,7 @@ from utils.player_groups import (
     INDIA_WC2011,
     INDIA_WC2023,
     LEGENDS,
+    OTHER_PLAYERS,
     TAG_COLUMN,
     apply_preference,
     pick_search_result,
@@ -32,7 +33,13 @@ def test_wanted_players_puts_legends_first_and_merges_tags():
     by_name = {p["name"]: p["tags"] for p in players}
     assert by_name["Virat Kohli"] == ["legend", "india_wc2011", "india_wc2023"]
     assert by_name["Ravichandran Ashwin"] == ["india_wc2011", "india_wc2023"]
-    assert set(names) == {n for n, _t in LEGENDS} | set(INDIA_WC2011) | set(INDIA_WC2023)
+    assert set(names) == (
+        {n for n, _t in LEGENDS}
+        | set(INDIA_WC2011)
+        | set(INDIA_WC2023)
+        | {n for n, _t in OTHER_PLAYERS}
+    )
+    assert by_name["Ruturaj Gaikwad"] == []  # loaded but untagged
     teams = {t for _n, t in LEGENDS}
     assert {"India", "Australia", "Pakistan", "Sri Lanka", "West Indies"} <= teams
 

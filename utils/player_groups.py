@@ -40,6 +40,7 @@ LEGENDS: list[tuple[str, str]] = [
     ("Steve Waugh", "Australia"),
     ("Matthew Hayden", "Australia"),
     ("Brett Lee", "Australia"),
+    ("Steven Smith", "Australia"),  # Cricbuzz's spelling of Steve Smith
     # South Africa
     ("Jacques Kallis", "South Africa"),
     ("AB de Villiers", "South Africa"),
@@ -68,6 +69,7 @@ LEGENDS: list[tuple[str, str]] = [
     ("Richard Hadlee", "New Zealand"),
     ("Brendon McCullum", "New Zealand"),
     ("Daniel Vettori", "New Zealand"),
+    ("Kane Williamson", "New Zealand"),
     # Bangladesh / Zimbabwe
     ("Shakib Al Hasan", "Bangladesh"),
     ("Andy Flower", "Zimbabwe"),
@@ -111,6 +113,11 @@ INDIA_WC2023: list[str] = [
     "Axar Patel",
 ]
 
+# Players the user asked for who are in neither group: loaded, but not tagged.
+OTHER_PLAYERS: list[tuple[str, str]] = [
+    ("Ruturaj Gaikwad", "India"),
+]
+
 TAG_LABELS = {
     "legend": "⭐ Legend",
     "india_wc2011": "🇮🇳 2011 WC",
@@ -136,6 +143,8 @@ def wanted_players() -> list[dict]:
         for name in squad:
             entry = players.setdefault(name, {"name": name, "team": "India", "tags": []})
             entry["tags"].append(tag)
+    for name, team in OTHER_PLAYERS:
+        players.setdefault(name, {"name": name, "team": team, "tags": []})
     return list(players.values())
 
 

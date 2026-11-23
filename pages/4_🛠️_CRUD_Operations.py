@@ -14,8 +14,9 @@ from datetime import date  # noqa: E402
 import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
-from utils import crud  # noqa: E402
-from utils.db_connection import DatabaseError  # noqa: E402
+from utils import api_client as api  # noqa: E402
+from utils import crud, etl  # noqa: E402
+from utils.db_connection import DatabaseError, run_query  # noqa: E402
 from utils.ui import require_database, setup_page, show_error  # noqa: E402
 
 NONE_LABEL = "- None -"
@@ -222,6 +223,87 @@ def read_tab(entity: str) -> None:
     with st.expander("🧾 SQL executed"):
         st.code(sql, language="sql")
         st.caption(f"Parameters: {params}")
+
+    if entity == "Players":
+        cricbuzz_search(search)
+
+
+def cricbuzz_search(search: str) -> None:
+    """Search ALL real players on Cricbuzz and import the ones not yet saved."""
+    show_flash("import")
+    term = (search or "").strip()
+    st.markdown("#### 🌐 Real players on Cricbuzz")
+    if len(term) < 2:
+        st.caption(
+            "Type at least 2 letters in **Search** to also look up every real player on "
+            "Cricbuzz (e.g. *sachin*, *dhoni*). Each new name uses 1 API request; repeat "
+            "searches reuse the saved result."
+        )
+        return
+    try:
+        data = api.search_player(term)
+    except Exception as exc:  # no key, quota reserve reached, network down...
+        show_error(exc, "Cricbuzz player search")
+        return
+    found = etl.parse_player_search(data)
+    if not found:
+        st.info(f"Cricbuzz has no player matching '{term}'.")
+        return
+
+    ids = [p["id"] for p in found]
+    in_db = set(
+        run_query(
+            f"SELECT player_id FROM players WHERE player_id IN ({','.join(map(str, ids))})"
+        ).player_id
+    )
+    st.dataframe(
+        pd.DataFrame(
+            {
+                "Cricbuzz ID": ids,
+                "Name": [p["name"] for p in found],
+                "Team": [p["team"] for p in found],
+                "Born": [p["dob"] for p in found],
+                "In database": ["✅ yes" if i in in_db else "➖ not yet" for i in ids],
+            }
+        ),
+        hide_index=True,
+        width="stretch",
+    )
+    missing = [p for p in found if p["id"] not in in_db]
+    if not missing:
+        st.caption("All of these players are already in the database (see the table above).")
+        return
+
+    by_id = {p["id"]: p for p in missing}
+    pick_col, career_col = st.columns([3, 2])
+    chosen = pick_col.selectbox(
+        "Player to import",
+        list(by_id),
+        format_func=lambda i: f"{by_id[i]['name']} - {by_id[i]['team'] or '?'} (#{i})",
+        key="import_pick",
+    )
+    with_career = career_col.checkbox(
+        "Include career stats (+2 API requests)", value=True, key="import_career"
+    )
+    cost = 3 if with_career else 1
+    if st.button(
+        f"⬇️ Import into database (up to {cost} API request{'s' if cost > 1 else ''})",
+        type="primary",
+        key="import_player",
+    ):
+        try:
+            result = etl.import_player(chosen, by_id[chosen], with_career=with_career)
+        except Exception as exc:
+            show_error(exc, "Import failed")
+            return
+        name = result["player"].get("full_name") or by_id[chosen]["name"]
+        extra = f" with {result['career_rows']} career-format row(s)" if with_career else ""
+        flash(
+            "import",
+            crud.CrudResult(
+                True, f"Imported {name} (#{chosen}) from Cricbuzz{extra}.", statements=[]
+            ),
+        )
 
 
 def pick_record(entity: str, key: str) -> int | None:

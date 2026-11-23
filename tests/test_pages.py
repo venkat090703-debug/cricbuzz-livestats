@@ -186,6 +186,53 @@ def test_crud_page_match_flow(ui_cleanup):
     assert any(f"Deleted match #{UI_MATCH}" in m for m in texts(at.success))
 
 
+def _real(name: str):
+    import json
+
+    return json.loads((ROOT / "tests" / "real_samples" / f"{name}.json").read_text("utf-8"))
+
+
+@pytest.fixture
+def kohli_cleanup():
+    yield
+    execute("DELETE FROM player_career_stats WHERE player_id = 1413")
+    execute("DELETE FROM players WHERE player_id = 1413")
+
+
+def test_crud_page_finds_and_imports_real_cricbuzz_player(api_cache, kohli_cleanup):
+    api_cache(
+        {
+            ("/stats/v1/player/search", (("plrN", "kohli"),)): _real("player_search"),
+            "/stats/v1/player/1413": _real("player_profile"),
+            "/stats/v1/player/1413/batting": _real("career_batting"),
+            "/stats/v1/player/1413/bowling": _real("career_bowling"),
+        }
+    )
+    at = open_page("crud")
+    at.text_input(key="search_Players").set_value("kohli").run()
+    assert_clean(at)
+    cricbuzz = at.dataframe[1].value
+    assert "Virat Kohli" in set(cricbuzz["Name"])
+    assert set(cricbuzz["In database"]) == {"➖ not yet"}
+
+    at.selectbox(key="import_pick").set_value(1413)
+    button(at, key="import_player").click().run()
+    assert_clean(at)
+    assert any("Imported Virat Kohli (#1413)" in m for m in texts(at.success))
+
+    saved = run_query("SELECT * FROM players WHERE player_id = 1413").iloc[0]
+    assert (saved.full_name, saved.country, saved.playing_role) == (
+        "Virat Kohli",
+        "India",
+        "Batsman",
+    )
+    assert saved.data_source == "api"
+    assert not run_query("SELECT 1 FROM player_career_stats WHERE player_id = 1413").empty
+    # The local search now finds him, and Cricbuzz marks him as already saved.
+    assert "Virat Kohli" in set(at.dataframe[0].value["full_name"])
+    assert "✅ yes" in set(at.dataframe[1].value["In database"])
+
+
 def test_crud_page_blocks_team_delete():
     at = open_page("crud")
     at.radio(key="crud_entity").set_value("Teams").run()

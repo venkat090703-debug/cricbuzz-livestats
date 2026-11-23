@@ -1065,3 +1065,48 @@ def save_career_stats(
     for row in rows:
         upsert_row("player_career_stats", ["player_id", "format"], row, summary)
     return len(rows)
+
+
+def team_id_for_country(country: str | None) -> int | None:
+    """Find the national team whose name matches a player's country."""
+    if not country:
+        return None
+    found = run_query(
+        "SELECT team_id FROM teams WHERE LOWER(team_name) = :name ORDER BY team_id LIMIT 1",
+        {"name": str(country).strip().lower()},
+    )
+    return None if found.empty else int(found.team_id[0])
+
+
+def import_player(player_id: int, fallback: dict | None = None, with_career: bool = True) -> dict:
+    """Fetch one real player from Cricbuzz and save them (and their career stats).
+
+    Uses 1 API request for the profile, plus 2 more for career batting/bowling
+    when ``with_career`` is True (saved responses are reused when available).
+
+    Args:
+        player_id: Cricbuzz player id.
+        fallback: Search-result fields (name, team, dob) used if the profile is empty.
+        with_career: Also load per-format career stats.
+
+    Returns:
+        ``{"player": <saved row values>, "career_rows": <count>}``.
+    """
+    from utils import api_client as api  # local import: etl stays usable without requests
+
+    fallback = fallback or {}
+    profile = parse_player_profile(api.get_player_info(player_id) or {})
+    profile["player_id"] = int(player_id)
+    profile["full_name"] = profile.get("full_name") or fallback.get("name")
+    profile["country"] = profile.get("country") or fallback.get("team") or None
+    if not profile.get("date_of_birth") and fallback.get("dob"):
+        profile["date_of_birth"] = parse_date_text(fallback["dob"])
+    profile["team_id"] = team_id_for_country(profile.get("country"))
+    save_player(profile)
+
+    career = 0
+    if with_career:
+        batting = parse_career_table(api.get_player_batting(player_id) or {})
+        bowling = parse_career_table(api.get_player_bowling(player_id) or {})
+        career = save_career_stats(player_id, batting, bowling)
+    return {"player": profile, "career_rows": career}

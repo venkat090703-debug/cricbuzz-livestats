@@ -67,6 +67,10 @@ questions** (beginner → advanced), interactive **Plotly** charts and full
   and validation (required fields, ranges, duplicate IDs, both teams different, winner must
   be one of the teams, etc.).
 - Read: search, filters (country, role, team, format, status, source) and pagination.
+- Players → Read also searches **every real player on Cricbuzz** (`/stats/v1/player/search`,
+  1 API request per new name, then reused). Players not yet in the database can be imported
+  with one click (profile + career stats, up to 3 requests); they are saved with
+  `data_source = 'api'` and then appear in the search, Update and Delete lists.
 - Update: pick a record → pre-filled form → save.
 - Delete: pick a record → see its details and dependent rows → confirmation checkbox →
   delete (players/matches can optionally delete their scorecard rows; teams/venues that are

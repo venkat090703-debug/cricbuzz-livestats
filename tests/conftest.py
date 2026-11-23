@@ -68,7 +68,8 @@ def run_script():
 def api_cache():
     """Write fake API responses into the test cache; remove them afterwards.
 
-    Usage: ``api_cache({"/matches/v1/live": {...}, ("/path", {"q": 1}): {...}})``
+    Usage: ``api_cache({"/matches/v1/live": {...}, ("/path", (("q", 1),)): {...}})``
+    (query parameters are given as ``(name, value)`` pairs so the key is hashable).
     """
     from utils import api_client as api
 
@@ -77,6 +78,7 @@ def api_cache():
     def write(fixtures: dict):
         for key, data in fixtures.items():
             path, params = key if isinstance(key, tuple) else (key, None)
+            params = dict(params) if params else None
             api._save_cache(path, params, data)
             written.append((path, params))
 

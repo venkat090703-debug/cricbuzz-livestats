@@ -392,7 +392,11 @@ def sample_runs(player: SeedPlayer, fmt: str, factor: float) -> int:
     if rng.random() < 0.18:
         return rng.randint(0, 9)
     tail_mean = max((mean - 0.18 * 4.5) / 0.82, 2.0)
-    return min(int(rng.expovariate(1 / tail_mean)), MAX_SCORE[fmt])
+    for _ in range(20):  # redraw implausibly large scores instead of clipping them
+        runs = int(rng.expovariate(1 / tail_mean))
+        if runs <= MAX_SCORE[fmt]:
+            return runs
+    return int(tail_mean)
 
 
 def boundaries(runs: int, fmt: str) -> tuple[int, int]:

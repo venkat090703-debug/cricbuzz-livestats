@@ -22,6 +22,7 @@ from utils.drilldowns import (  # noqa: E402
     drillable_columns,
     find_drill,
 )
+from utils.player_groups import TAG_COLUMN, apply_preference, tag_lookup  # noqa: E402
 from utils.queries import (  # noqa: E402
     LEVELS,
     QUESTIONS,
@@ -61,6 +62,8 @@ def run_question(question: dict, values: dict) -> None:
     try:
         with st.spinner("Running query..."):
             frame, seconds = timed_query(question["sql"], build_params(question, values))
+            # ⭐ legends / 🇮🇳 World Cup players: tag column + first place among ties.
+            frame = apply_preference(frame, tag_lookup())
         st.session_state[f"result_{question['id']}"] = {
             "frame": frame,
             "seconds": seconds,
@@ -124,6 +127,11 @@ def render_question(question: dict) -> None:
     clickable = drillable_columns(qid, list(frame.columns))
     hint = "👆 **Click any cell** to open a pop-up with the records behind it"
     st.info(hint + (" - or click a bar / point in the chart." if question.get("chart") else "."))
+    if TAG_COLUMN in frame.columns:
+        st.caption(
+            "🏷️ **tags**: ⭐ Legend (1st preference) · 🇮🇳 India 2011 / 2023 World Cup squad "
+            "(2nd preference). Tagged players are listed first when values tie."
+        )
     visible = (TABLE_HEIGHT - 38) // 35
     if len(frame) > visible:
         st.caption(

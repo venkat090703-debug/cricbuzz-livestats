@@ -74,6 +74,7 @@ def clickable_table(table: pd.DataFrame, name_col: str | None, key: str, kind: s
             empty_message=NOT_SAVED.format(kind=kind),
         )
 
+
 # Which API column holds the headline number for each stat (first match wins).
 VALUE_COLUMNS = {
     "mostRuns": ["Runs", "R"],

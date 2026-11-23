@@ -304,6 +304,7 @@ DEPENDENCIES = {
         ("batting_scorecard", "player_id", True),
         ("bowling_scorecard", "player_id", True),
         ("player_career_stats", "player_id", True),
+        ("player_tags", "player_id", True),
     ],
     "Matches": [("batting_scorecard", "match_id", True), ("bowling_scorecard", "match_id", True)],
     "Venues": [("matches", "venue_id", False)],

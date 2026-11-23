@@ -153,6 +153,17 @@ CREATE TABLE IF NOT EXISTS player_career_stats (
     UNIQUE (player_id, format)
 );
 
+-- Player groups that get preference in the app (see utils/player_groups.py):
+--   'legend'       = legend of any team (1st preference)
+--   'india_wc2011' = India's 2011 ODI World Cup squad (2nd preference)
+--   'india_wc2023' = India's 2023 ODI World Cup squad (2nd preference)
+CREATE TABLE IF NOT EXISTS player_tags (
+    player_id    INTEGER      NOT NULL REFERENCES players (player_id),
+    tag          VARCHAR(20)  NOT NULL
+                 CHECK (tag IN ('legend', 'india_wc2011', 'india_wc2023')),
+    PRIMARY KEY (player_id, tag)
+);
+
 -- --------------------------------------------------------------------------
 -- Indexes on frequently filtered / joined columns
 -- --------------------------------------------------------------------------

@@ -211,8 +211,19 @@ cached API responses and the database.
 python scripts/init_db.py                    # create tables + indexes
 python database/seed_data.py                 # sample data so every SQL question has rows
 python scripts/load_from_api.py --limit 20   # optional: real data from the API
+python scripts/load_legends.py --dry-run     # optional: plan for legends + India WC players
+python scripts/load_legends.py               # optional: import them (stops at the API reserve)
 python scripts/test_queries.py               # optional: check all 25 queries (expect 25/25)
 ```
+
+**Preferred players.** `utils/player_groups.py` lists ⭐ legends of every team (1st
+preference) and 🇮🇳 India's 2011 and 2023 ODI World Cup squads (2nd preference).
+`scripts/load_legends.py` imports their real profiles and career stats from Cricbuzz and
+stores the groups in the `player_tags` table; `--tag-only` tags players already saved
+without any API request. The full list needs about 220 requests, more than one month of the
+free plan, so run it again after the monthly reset (it resumes where it stopped). On the SQL
+Analytics page results get a **tags** column, and tagged players are listed first when values
+tie; the questions' own ordering (e.g. by runs) is never changed.
 
 `load_from_api.py` options: `--limit` (matches, default 10), `--players` (player profiles,
 default 20), `--sleep` (seconds between calls, default 0.6), `--skip-series`. Re-running is

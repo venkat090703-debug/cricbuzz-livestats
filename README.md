@@ -283,8 +283,8 @@ Endpoints used (one function each in `api_client.py`):
 | `get_recent_matches()` | `/matches/v1/recent` |
 | `get_upcoming_matches()` | `/matches/v1/upcoming` |
 | `get_match_info(id)` | `/mcenter/v1/{id}` |
-| `get_scorecard(id)` | `/mcenter/v1/{id}/hscard` (falls back to `/scard`) |
-| `get_commentary(id)` | `/mcenter/v1/{id}/comm` (live mini-score) |
+| `get_scorecard(id)` | `/mcenter/v1/{id}/scard` (falls back to `/hscard`) |
+| `get_commentary(id)` | `/mcenter/v1/{id}/hcomm` (live mini-score; falls back to `/comm`) |
 | `get_top_stats(type, format)` | `/stats/v1/topstats/0?statsType=...&matchType=...` |
 | `get_top_stats_filters()` | `/stats/v1/topstats` (maps formats to `matchType` ids) |
 | `get_rankings(category, format)` | `/stats/v1/rankings/{batsmen\|bowlers\|allrounders\|teams}?formatType=...` |

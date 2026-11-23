@@ -283,25 +283,38 @@ def get_match_info(match_id: int) -> dict:
     return _get(f"/mcenter/v1/{int(match_id)}")
 
 
-@_st_cached(LIVE_TTL)
-def get_scorecard(match_id: int) -> dict:
-    """Full scorecard: ``GET /mcenter/v1/{id}/hscard`` (falls back to ``/scard``)."""
+def _get_with_fallback(primary: str, alternate: str):
+    """GET ``primary``; if that endpoint fails, try ``alternate`` once.
+
+    A bad key or exhausted quota would fail for both paths, so in that case
+    only the alternate path's cached copy is checked (no extra request).
+    """
     try:
-        return _get(f"/mcenter/v1/{int(match_id)}/hscard")
+        return _get(primary)
     except CricbuzzAPIError as exc:
         if isinstance(exc, (APIKeyError, QuotaExceededError)):
-            # Still try the cached copy of the older endpoint before failing.
-            cached, saved_at = _load_cache(f"/mcenter/v1/{int(match_id)}/scard", None)
+            cached, saved_at = _load_cache(alternate, None)
             if cached is not None:
                 return _tag(cached, "cache", saved_at, str(exc))
             raise
-        return _get(f"/mcenter/v1/{int(match_id)}/scard")
+        return _get(alternate)
+
+
+@_st_cached(LIVE_TTL)
+def get_scorecard(match_id: int) -> dict:
+    """Full scorecard: ``GET /mcenter/v1/{id}/scard`` (falls back to ``/hscard``)."""
+    mid = int(match_id)
+    return _get_with_fallback(f"/mcenter/v1/{mid}/scard", f"/mcenter/v1/{mid}/hscard")
 
 
 @_st_cached(LIVE_TTL)
 def get_commentary(match_id: int) -> dict:
-    """Live commentary + mini score (current batters/bowler): ``/mcenter/v1/{id}/comm``."""
-    return _get(f"/mcenter/v1/{int(match_id)}/comm")
+    """Commentary + mini score (current batters/bowler): ``/mcenter/v1/{id}/hcomm``.
+
+    Falls back to the older ``/comm`` path.
+    """
+    mid = int(match_id)
+    return _get_with_fallback(f"/mcenter/v1/{mid}/hcomm", f"/mcenter/v1/{mid}/comm")
 
 
 # ---------------------------------------------------------------------------

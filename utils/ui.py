@@ -23,18 +23,18 @@ APP_TAGLINE = "Real-time cricket insights & SQL-based analytics"
 # palette in a FIXED order (series 1 is always blue, 2 orange, ...).
 # Single-series charts use the app's cricket green.
 CATEGORICAL = [
-    "#2a78d6",
-    "#eb6834",
-    "#1baf7a",
-    "#eda100",
-    "#e87ba4",
-    "#008300",
-    "#6250d6",
-    "#e34948",
+    "#4a94ec",
+    "#f07b4a",
+    "#2cc78f",
+    "#f5b324",
+    "#ee8fb3",
+    "#6fd46f",
+    "#8f82f2",
+    "#f0605f",
 ]
-SINGLE_SERIES = "#2E7D32"
-INK_PRIMARY, INK_SECONDARY, INK_MUTED = "#1A2E1A", "#52514e", "#898781"
-GRID, AXIS, SURFACE = "#e1e0d9", "#c3c2b7", "#fcfcfb"
+SINGLE_SERIES = "#22C55E"
+INK_PRIMARY, INK_SECONDARY, INK_MUTED = "#EEF3EF", "#B4BEB7", "#7E8A82"
+GRID, AXIS, SURFACE = "#26302A", "#3A463E", "#121814"
 
 STATUS_BADGES = {
     "Live": ("🔴", "Live", "badge-live"),
@@ -54,47 +54,48 @@ _CSS = """
 <style>
 /* Metric cards */
 [data-testid="stMetric"] {
-    background: #ffffff;
-    border: 1px solid #d7e6d5;
-    border-left: 5px solid #1B5E20;
+    background: #161D19;
+    border: 1px solid #26302A;
+    border-left: 5px solid #22C55E;
     border-radius: 12px;
     padding: 12px 16px;
-    box-shadow: 0 1px 3px rgba(27, 94, 32, 0.08);
+    box-shadow: 0 0 14px rgba(34, 197, 94, 0.10);
 }
-[data-testid="stMetricLabel"] p { font-weight: 600; color: #52514e; }
+[data-testid="stMetricLabel"] p { font-weight: 600; color: #B4BEB7; }
 
-/* Page header */
+/* Page header: floodlit pitch */
 .app-header {
-    background: linear-gradient(90deg, #1B5E20 0%, #2E7D32 60%, #43A047 100%);
+    background: radial-gradient(ellipse at top left, #2f9e55 0%, #14532D 45%, #0B2716 100%);
     color: #ffffff; border-radius: 14px; padding: 18px 24px; margin-bottom: 18px;
+    border: 1px solid #1f6b3a; box-shadow: 0 0 24px rgba(34, 197, 94, 0.18);
 }
 .app-header h1 { color: #ffffff; margin: 0; font-size: 1.9rem; }
-.app-header p  { color: #E8F5E9; margin: 4px 0 0 0; }
+.app-header p  { color: #C9F2D6; margin: 4px 0 0 0; }
 
 /* Status badges: icon + label, never colour alone */
 .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.78rem;
          font-weight: 600; white-space: nowrap; }
-.badge-live     { background: #fde7e7; color: #a32020; border: 1px solid #f3b4b4; }
-.badge-done     { background: #e6f4e6; color: #1B5E20; border: 1px solid #b9dcb9; }
-.badge-upcoming { background: #e8eef9; color: #1c4f95; border: 1px solid #bfd0ee; }
-.badge-format   { background: #f1f1ee; color: #3b3b38; border: 1px solid #deded8; }
-.badge-level    { background: #fff6e0; color: #7a5300; border: 1px solid #f1dca5; }
+.badge-live     { background: #3b1416; color: #ff9b9b; border: 1px solid #7a2a2e; }
+.badge-done     { background: #12301d; color: #86efac; border: 1px solid #23633b; }
+.badge-upcoming { background: #142640; color: #9cc4ff; border: 1px solid #2c4f80; }
+.badge-format   { background: #222925; color: #d4dbd6; border: 1px solid #3a463e; }
+.badge-level    { background: #3a2c0c; color: #fcd77a; border: 1px solid #6e5418; }
 
 /* Match cards */
-.match-card { background: #ffffff; border: 1px solid #dfe9dd; border-radius: 14px;
-              padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-.match-card .series { color: #52514e; font-size: 0.8rem; margin-bottom: 4px; }
+.match-card { background: #161D19; border: 1px solid #26302A; border-radius: 14px;
+              padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+.match-card .series { color: #B4BEB7; font-size: 0.8rem; margin-bottom: 4px; }
 .match-card .teams  { display: flex; justify-content: space-between; font-size: 1.02rem;
-                      font-weight: 600; margin: 2px 0; }
+                      font-weight: 600; margin: 2px 0; color: #EEF3EF; }
 .match-card .score  { font-variant-numeric: tabular-nums; font-weight: 500; }
-.match-card .status { color: #1B5E20; font-size: 0.88rem; margin-top: 6px; }
-.match-card .meta   { color: #6b6a66; font-size: 0.8rem; margin-top: 4px; }
+.match-card .status { color: #4ADE80; font-size: 0.88rem; margin-top: 6px; }
+.match-card .meta   { color: #8f9a93; font-size: 0.8rem; margin-top: 4px; }
 
 /* Profile card */
-.profile-card { background: #ffffff; border: 1px solid #dfe9dd; border-radius: 14px;
+.profile-card { background: #161D19; border: 1px solid #26302A; border-radius: 14px;
                 padding: 16px 20px; }
-.profile-card h3 { margin-top: 0; color: #1B5E20; }
-.source-pill { font-size: 0.75rem; color: #52514e; }
+.profile-card h3 { margin-top: 0; color: #4ADE80; }
+.source-pill { font-size: 0.75rem; color: #B4BEB7; }
 </style>
 """
 
@@ -255,11 +256,11 @@ def match_card(match: dict, status: str) -> None:
 # Charts
 # ---------------------------------------------------------------------------
 def style_figure(fig: go.Figure, height: int = 420, title: str | None = None) -> go.Figure:
-    """Apply the shared chart look: light surface, recessive grid, readable ink."""
+    """Apply the shared chart look: dark surface, recessive grid, readable ink."""
     fig.update_layout(
         title=title,
         height=height,
-        template="plotly_white",
+        template="plotly_dark",
         paper_bgcolor=SURFACE,
         plot_bgcolor=SURFACE,
         font={"family": "system-ui, -apple-system, Segoe UI, sans-serif", "color": INK_PRIMARY},
@@ -267,7 +268,7 @@ def style_figure(fig: go.Figure, height: int = 420, title: str | None = None) ->
         legend={"orientation": "h", "yanchor": "bottom", "y": 1.02, "x": 0, "title": None},
         bargap=0.25,
         barcornerradius=4,
-        hoverlabel={"bgcolor": "#ffffff"},
+        hoverlabel={"bgcolor": "#1E2722", "font_color": INK_PRIMARY},
     )
     fig.update_xaxes(
         gridcolor=GRID,

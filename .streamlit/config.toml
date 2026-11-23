@@ -1,9 +1,10 @@
 [theme]
-# Cricket-themed palette: dark pitch green on a light, grassy background
-primaryColor = "#1B5E20"
-backgroundColor = "#F7FAF5"
-secondaryBackgroundColor = "#E6F0E4"
-textColor = "#1A2E1A"
+# Dark stadium: night-match charcoal with floodlit green accents
+base = "dark"
+primaryColor = "#16A34A"
+backgroundColor = "#0B0F0D"
+secondaryBackgroundColor = "#161D19"
+textColor = "#EEF3EF"
 font = "sans serif"
 
 [browser]

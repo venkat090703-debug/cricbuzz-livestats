@@ -196,31 +196,37 @@ def parse_match_list(data) -> list[dict]:
                 team1 = pick(info, "team1", default={}) or {}
                 team2 = pick(info, "team2", default={}) or {}
                 venue = pick(info, "venueInfo", default={}) or {}
-                matches.append({
-                    "match_id": to_int(pick(info, "matchId"), None),
-                    "series_id": to_int(pick(info, "seriesId") or pick(wrapper, "seriesId"), None),
-                    "series_name": pick(info, "seriesName") or pick(wrapper, "seriesName", default=""),
-                    "match_desc": pick(info, "matchDesc", default=""),
-                    # League / domestic T20s are not T20 *Internationals*.
-                    "format": normalize_format(pick(info, "matchFormat"))
-                    if str(category).lower().startswith(("international", "women")) else None,
-                    "raw_format": pick(info, "matchFormat", default=""),
-                    "category": category,
-                    "team1_id": to_int(pick(team1, "teamId", "id"), None),
-                    "team1": pick(team1, "teamName", "name", default="Team 1"),
-                    "team1_short": pick(team1, "teamSName", "shortName", default=""),
-                    "team2_id": to_int(pick(team2, "teamId", "id"), None),
-                    "team2": pick(team2, "teamName", "name", default="Team 2"),
-                    "team2_short": pick(team2, "teamSName", "shortName", default=""),
-                    "team1_score": _team_score_text(pick(score, "team1Score")),
-                    "team2_score": _team_score_text(pick(score, "team2Score")),
-                    "state": pick(info, "state", default=""),
-                    "status": pick(info, "status", default=""),
-                    "venue_id": to_int(pick(venue, "id"), None),
-                    "venue": pick(venue, "ground", default=""),
-                    "city": pick(venue, "city", default=""),
-                    "start_ist": ms_to_ist(pick(info, "startDate")),
-                })
+                matches.append(
+                    {
+                        "match_id": to_int(pick(info, "matchId"), None),
+                        "series_id": to_int(
+                            pick(info, "seriesId") or pick(wrapper, "seriesId"), None
+                        ),
+                        "series_name": pick(info, "seriesName")
+                        or pick(wrapper, "seriesName", default=""),
+                        "match_desc": pick(info, "matchDesc", default=""),
+                        # League / domestic T20s are not T20 *Internationals*.
+                        "format": normalize_format(pick(info, "matchFormat"))
+                        if str(category).lower().startswith(("international", "women"))
+                        else None,
+                        "raw_format": pick(info, "matchFormat", default=""),
+                        "category": category,
+                        "team1_id": to_int(pick(team1, "teamId", "id"), None),
+                        "team1": pick(team1, "teamName", "name", default="Team 1"),
+                        "team1_short": pick(team1, "teamSName", "shortName", default=""),
+                        "team2_id": to_int(pick(team2, "teamId", "id"), None),
+                        "team2": pick(team2, "teamName", "name", default="Team 2"),
+                        "team2_short": pick(team2, "teamSName", "shortName", default=""),
+                        "team1_score": _team_score_text(pick(score, "team1Score")),
+                        "team2_score": _team_score_text(pick(score, "team2Score")),
+                        "state": pick(info, "state", default=""),
+                        "status": pick(info, "status", default=""),
+                        "venue_id": to_int(pick(venue, "id"), None),
+                        "venue": pick(venue, "ground", default=""),
+                        "city": pick(venue, "city", default=""),
+                        "start_ist": ms_to_ist(pick(info, "startDate")),
+                    }
+                )
     return [m for m in matches if m["match_id"]]
 
 
@@ -229,8 +235,10 @@ _RESULT_RE = re.compile(
     r"(?P<margin>\d+)\s*(?P<unit>runs?|wkts?|wickets?)",
     re.IGNORECASE,
 )
-_TOSS_RE = re.compile(r"^(?P<team>.+?)\s+(?:opt|opted|elected|chose)\s+to\s+(?P<decision>bat|bowl|field)",
-                      re.IGNORECASE)
+_TOSS_RE = re.compile(
+    r"^(?P<team>.+?)\s+(?:opt|opted|elected|chose)\s+to\s+(?P<decision>bat|bowl|field)",
+    re.IGNORECASE,
+)
 
 
 def parse_result_text(status: str) -> dict:
@@ -244,9 +252,11 @@ def parse_result_text(status: str) -> dict:
             victory_type = "runs"
         else:
             victory_type = "wickets"
-        return {"winner_name": match.group("team").strip(),
-                "victory_margin": int(match.group("margin")),
-                "victory_type": victory_type}
+        return {
+            "winner_name": match.group("team").strip(),
+            "victory_margin": int(match.group("margin")),
+            "victory_type": victory_type,
+        }
     lowered = text.lower()
     if "tied" in lowered:
         return {"winner_name": None, "victory_margin": None, "victory_type": "tie"}
@@ -264,8 +274,10 @@ def parse_toss_text(text: str) -> dict:
     if not match:
         return {"toss_winner_name": None, "toss_decision": None}
     decision = match.group("decision").lower()
-    return {"toss_winner_name": match.group("team").strip(),
-            "toss_decision": "bat" if decision == "bat" else "bowl"}
+    return {
+        "toss_winner_name": match.group("team").strip(),
+        "toss_decision": "bat" if decision == "bat" else "bowl",
+    }
 
 
 def parse_match_info(data) -> dict:
@@ -275,7 +287,9 @@ def parse_match_info(data) -> dict:
     info = pick(data, "matchInfo", default=None) or data
     team1 = pick(info, "team1", default={}) or {}
     team2 = pick(info, "team2", default={}) or {}
-    venue = pick(data, "venueInfo", default=None) or pick(info, "venue", "venueinfo", default={}) or {}
+    venue = (
+        pick(data, "venueInfo", default=None) or pick(info, "venue", "venueinfo", default={}) or {}
+    )
     series = pick(info, "series", default={}) or {}
     toss = pick(info, "tossResults", "tossresults", default={}) or {}
     result = pick(info, "result", default={}) or {}
@@ -303,7 +317,9 @@ def parse_match_info(data) -> dict:
         "format": normalize_format(pick(info, "matchFormat", "matchformat")),
         "state": pick(info, "state", default=""),
         "status": status,
-        "start_ist": ms_to_ist(pick(info, "matchStartTimestamp", "matchstarttimestamp", "startDate")),
+        "start_ist": ms_to_ist(
+            pick(info, "matchStartTimestamp", "matchstarttimestamp", "startDate")
+        ),
         "series_id": to_int(pick(series, "id", "seriesId") or pick(info, "seriesid"), None),
         "series_name": pick(series, "name", "seriesName") or pick(info, "seriesname", default=""),
         "team1_id": to_int(pick(team1, "id", "teamId", "teamid"), None),
@@ -318,7 +334,8 @@ def parse_match_info(data) -> dict:
         "country": pick(venue, "country", default=None),
         "capacity": to_int(pick(venue, "capacity"), None),
         "toss_winner_id": to_int(pick(toss, "tossWinnerId", "tosswinnerid"), None),
-        "toss_winner_name": pick(toss, "tossWinnerName", "tosswinnername") or toss_text["toss_winner_name"],
+        "toss_winner_name": pick(toss, "tossWinnerName", "tosswinnername")
+        or toss_text["toss_winner_name"],
         "toss_decision": toss_decision or toss_text["toss_decision"],
         "winner_id": winner_id,
         "winner_name": pick(result, "winningTeam", "winningteam") or parsed_result["winner_name"],
@@ -335,10 +352,12 @@ def _as_list(block) -> list:
     if isinstance(block, list):
         return [x for x in block if isinstance(x, dict)]
     if isinstance(block, dict):
+
         def order(key):
             """Sort 'bat_10' after 'bat_9' by the numeric suffix."""
             digits = re.findall(r"\d+", str(key))
             return int(digits[-1]) if digits else 0
+
         return [block[k] for k in sorted(block, key=order) if isinstance(block[k], dict)]
     return []
 
@@ -355,18 +374,20 @@ def _parse_batting(rows: list) -> list[dict]:
         strike = to_float(pick(row, "strikeRate", "strkrate"), None)
         if strike is None and balls:
             strike = round(runs * 100 / balls, 2)
-        batting.append({
-            "player_id": to_int(pick(row, "batId", "id", "batsmanId"), None),
-            "name": pick(row, "batName", "name", default=""),
-            "dismissal": dismissal or "not out",
-            "runs": runs,
-            "balls": balls,
-            "fours": to_int(pick(row, "fours")),
-            "sixes": to_int(pick(row, "sixes")),
-            "strike_rate": strike or 0.0,
-            "is_captain": bool(pick(row, "isCaptain", "iscaptain", default=False)),
-            "is_keeper": bool(pick(row, "isKeeper", "iskeeper", default=False)),
-        })
+        batting.append(
+            {
+                "player_id": to_int(pick(row, "batId", "id", "batsmanId"), None),
+                "name": pick(row, "batName", "name", default=""),
+                "dismissal": dismissal or "not out",
+                "runs": runs,
+                "balls": balls,
+                "fours": to_int(pick(row, "fours")),
+                "sixes": to_int(pick(row, "sixes")),
+                "strike_rate": strike or 0.0,
+                "is_captain": bool(pick(row, "isCaptain", "iscaptain", default=False)),
+                "is_keeper": bool(pick(row, "isKeeper", "iskeeper", default=False)),
+            }
+        )
     for position, row in enumerate(batting, start=1):
         row["batting_position"] = min(position, 11)
     return batting
@@ -382,15 +403,17 @@ def _parse_bowling(rows: list) -> list[dict]:
         if economy is None:
             balls = int(overs) * 6 + round((overs - int(overs)) * 10)
             economy = round(runs * 6 / balls, 2) if balls else 0.0
-        bowling.append({
-            "player_id": to_int(pick(row, "bowlerId", "bowlId", "id"), None),
-            "name": pick(row, "bowlName", "name", default=""),
-            "overs": overs,
-            "maidens": to_int(pick(row, "maidens")),
-            "runs": runs,
-            "wickets": to_int(pick(row, "wickets")),
-            "economy": economy,
-        })
+        bowling.append(
+            {
+                "player_id": to_int(pick(row, "bowlerId", "bowlId", "id"), None),
+                "name": pick(row, "bowlName", "name", default=""),
+                "overs": overs,
+                "maidens": to_int(pick(row, "maidens")),
+                "runs": runs,
+                "wickets": to_int(pick(row, "wickets")),
+                "economy": economy,
+            }
+        )
     return bowling
 
 
@@ -400,12 +423,14 @@ def _parse_fow(block) -> list[dict]:
         block = block["fow"]
     wickets = []
     for number, row in enumerate(_as_list(block), start=1):
-        wickets.append({
-            "wicket": to_int(pick(row, "wktNbr"), number) or number,
-            "batter": pick(row, "batName", "batsmanname", "batsmanName", default=""),
-            "score": to_int(pick(row, "wktRuns", "runs")),
-            "over": pick(row, "wktOver", "overnbr", "overNbr", default=""),
-        })
+        wickets.append(
+            {
+                "wicket": to_int(pick(row, "wktNbr"), number) or number,
+                "batter": pick(row, "batName", "batsmanname", "batsmanName", default=""),
+                "score": to_int(pick(row, "wktRuns", "runs")),
+                "over": pick(row, "wktOver", "overnbr", "overNbr", default=""),
+            }
+        )
     return wickets
 
 
@@ -445,28 +470,30 @@ def parse_scorecard(data) -> list[dict]:
             bat_team_short = pick(block, "batteamsname", "batTeamShortName", default="")
             bowl_team_id = to_int(pick(block, "bowlteamid", "bowlTeamId"), None)
 
-        innings_list.append({
-            "innings_no": to_int(pick(block, "inningsId", "inningsid"), number) or number,
-            "bat_team_id": bat_team_id,
-            "bat_team": bat_team_name,
-            "bat_team_short": bat_team_short,
-            "bowl_team_id": bowl_team_id,
-            "total": to_int(pick(score, "runs", "score")),
-            "wickets": to_int(pick(score, "wickets")),
-            "overs": to_float(pick(score, "overs")),
-            "run_rate": to_float(pick(score, "runRate", "runrate"), None),
-            "extras": {
-                "total": to_int(pick(extras, "total")),
-                "byes": to_int(pick(extras, "byes")),
-                "leg_byes": to_int(pick(extras, "legByes", "legbyes")),
-                "wides": to_int(pick(extras, "wides")),
-                "no_balls": to_int(pick(extras, "noBalls", "noballs")),
-                "penalty": to_int(pick(extras, "penalty")),
-            },
-            "batting": batting,
-            "bowling": bowling,
-            "fow": fow,
-        })
+        innings_list.append(
+            {
+                "innings_no": to_int(pick(block, "inningsId", "inningsid"), number) or number,
+                "bat_team_id": bat_team_id,
+                "bat_team": bat_team_name,
+                "bat_team_short": bat_team_short,
+                "bowl_team_id": bowl_team_id,
+                "total": to_int(pick(score, "runs", "score")),
+                "wickets": to_int(pick(score, "wickets")),
+                "overs": to_float(pick(score, "overs")),
+                "run_rate": to_float(pick(score, "runRate", "runrate"), None),
+                "extras": {
+                    "total": to_int(pick(extras, "total")),
+                    "byes": to_int(pick(extras, "byes")),
+                    "leg_byes": to_int(pick(extras, "legByes", "legbyes")),
+                    "wides": to_int(pick(extras, "wides")),
+                    "no_balls": to_int(pick(extras, "noBalls", "noballs")),
+                    "penalty": to_int(pick(extras, "penalty")),
+                },
+                "batting": batting,
+                "bowling": bowling,
+                "fow": fow,
+            }
+        )
     return innings_list
 
 
@@ -480,18 +507,22 @@ def parse_miniscore(data) -> dict:
         """Normalise a batter block from either JSON style."""
         if not isinstance(block, dict) or not block:
             return None
-        return {"name": pick(block, "batName", "name", default=""),
-                "runs": to_int(pick(block, "batRuns", "runs")),
-                "balls": to_int(pick(block, "batBalls", "balls"))}
+        return {
+            "name": pick(block, "batName", "name", default=""),
+            "runs": to_int(pick(block, "batRuns", "runs")),
+            "balls": to_int(pick(block, "batBalls", "balls")),
+        }
 
     def bowler(block):
         """Normalise a bowler block from either JSON style."""
         if not isinstance(block, dict) or not block:
             return None
-        return {"name": pick(block, "bowlName", "name", default=""),
-                "overs": pick(block, "bowlOvs", "overs", default=0),
-                "runs": to_int(pick(block, "bowlRuns", "runs")),
-                "wickets": to_int(pick(block, "bowlWkts", "wickets"))}
+        return {
+            "name": pick(block, "bowlName", "name", default=""),
+            "overs": pick(block, "bowlOvs", "overs", default=0),
+            "runs": to_int(pick(block, "bowlRuns", "runs")),
+            "wickets": to_int(pick(block, "bowlWkts", "wickets")),
+        }
 
     return {
         "striker": batter(pick(mini, "batsmanStriker", "batsmanstriker")),
@@ -500,8 +531,11 @@ def parse_miniscore(data) -> dict:
         "crr": pick(mini, "currentRunRate", "crr", default=None),
         "rrr": pick(mini, "requiredRunRate", "rrr", default=None),
         "partnership": pick(mini, "partnerShip", "partnership", default=None),
-        "status": pick(pick(mini, "matchScoreDetails", default={}) or {}, "customStatus",
-                       default=pick(mini, "status", default="")),
+        "status": pick(
+            pick(mini, "matchScoreDetails", default={}) or {},
+            "customStatus",
+            default=pick(mini, "status", default=""),
+        ),
     }
 
 
@@ -562,10 +596,14 @@ def parse_player_search(data) -> list[dict]:
     for entry in pick(data, "player", "players", default=[]) or []:
         player_id = to_int(pick(entry, "id"), None)
         if player_id:
-            results.append({"id": player_id,
-                            "name": pick(entry, "name", default=""),
-                            "team": pick(entry, "teamName", default=""),
-                            "dob": pick(entry, "dob", default="")})
+            results.append(
+                {
+                    "id": player_id,
+                    "name": pick(entry, "name", default=""),
+                    "team": pick(entry, "teamName", default=""),
+                    "dob": pick(entry, "dob", default=""),
+                }
+            )
     return results
 
 
@@ -618,15 +656,20 @@ def parse_series_list(data) -> list[dict]:
             if not series_id:
                 continue
             name = pick(entry, "name", default="")
-            formats = {fmt for fmt in ("Test", "ODI", "T20I")
-                       if re.search(rf"\b{fmt[:3]}", name, re.IGNORECASE)}
-            series.append({
-                "series_id": series_id,
-                "series_name": name,
-                "start_date": ms_to_date(pick(entry, "startDt")),
-                "end_date": ms_to_date(pick(entry, "endDt")),
-                "match_type": formats.pop() if len(formats) == 1 else None,
-            })
+            formats = {
+                fmt
+                for fmt in ("Test", "ODI", "T20I")
+                if re.search(rf"\b{fmt[:3]}", name, re.IGNORECASE)
+            }
+            series.append(
+                {
+                    "series_id": series_id,
+                    "series_name": name,
+                    "start_date": ms_to_date(pick(entry, "startDt")),
+                    "end_date": ms_to_date(pick(entry, "endDt")),
+                    "match_type": formats.pop() if len(formats) == 1 else None,
+                }
+            )
     return series
 
 
@@ -649,22 +692,30 @@ def parse_team_players(data) -> list[dict]:
     'BATSMEN', 'ALL ROUNDER', 'WICKET KEEPER', 'BOWLER') with players; the
     current header gives each player's role.
     """
-    section_roles = {"bats": "Batsman", "all": "All-rounder", "wicket": "Wicket-keeper",
-                     "bowl": "Bowler"}
+    section_roles = {
+        "bats": "Batsman",
+        "all": "All-rounder",
+        "wicket": "Wicket-keeper",
+        "bowl": "Bowler",
+    }
     players, current_role = [], None
     for entry in pick(data, "player", "players", default=[]) or []:
         player_id = to_int(pick(entry, "id"), None)
         if not player_id:
             header = str(pick(entry, "name", default="")).lower()
-            current_role = next((role for key, role in section_roles.items() if key in header), None)
+            current_role = next(
+                (role for key, role in section_roles.items() if key in header), None
+            )
             continue
-        players.append({
-            "player_id": player_id,
-            "full_name": pick(entry, "name", default=""),
-            "playing_role": current_role,
-            "batting_style": pick(entry, "battingStyle", default=None),
-            "bowling_style": pick(entry, "bowlingStyle", default=None),
-        })
+        players.append(
+            {
+                "player_id": player_id,
+                "full_name": pick(entry, "name", default=""),
+                "playing_role": current_role,
+                "batting_style": pick(entry, "battingStyle", default=None),
+                "bowling_style": pick(entry, "bowlingStyle", default=None),
+            }
+        )
     return players
 
 
@@ -688,8 +739,9 @@ class LoadSummary:
         return pd.DataFrame(rows, columns=["table", "inserted", "updated"])
 
 
-def upsert_row(table: str, key_columns: list[str], row: dict,
-               summary: LoadSummary | None = None) -> str:
+def upsert_row(
+    table: str, key_columns: list[str], row: dict, summary: LoadSummary | None = None
+) -> str:
     """Insert a row, or update it if a row with the same key already exists.
 
     Table and column names come from this module's code (never from user
@@ -700,16 +752,18 @@ def upsert_row(table: str, key_columns: list[str], row: dict,
         'inserted' or 'updated'.
     """
     where = " AND ".join(f"{col} = :{col}" for col in key_columns)
-    exists = run_query(f"SELECT 1 FROM {table} WHERE {where}",
-                       {col: row[col] for col in key_columns})
+    exists = run_query(
+        f"SELECT 1 FROM {table} WHERE {where}", {col: row[col] for col in key_columns}
+    )
     if exists.empty:
         columns = ", ".join(row)
         values = ", ".join(f":{col}" for col in row)
         execute(f"INSERT INTO {table} ({columns}) VALUES ({values})", row)
         action = "inserted"
     else:
-        updates = ", ".join(f"{col} = COALESCE(:{col}, {col})"
-                            for col in row if col not in key_columns)
+        updates = ", ".join(
+            f"{col} = COALESCE(:{col}, {col})" for col in row if col not in key_columns
+        )
         if updates:
             execute(f"UPDATE {table} SET {updates} WHERE {where}", row)
         action = "updated"
@@ -722,32 +776,57 @@ def save_team(team_id, name, short_name=None, summary=None, team_type="internati
     """Upsert one team (international team: country = team name)."""
     if not team_id or not name:
         return
-    upsert_row("teams", ["team_id"], {
-        "team_id": int(team_id), "team_name": name, "short_name": short_name or None,
-        "country": name if team_type == "international" else None,
-        "team_type": team_type, "data_source": "api",
-    }, summary)
+    upsert_row(
+        "teams",
+        ["team_id"],
+        {
+            "team_id": int(team_id),
+            "team_name": name,
+            "short_name": short_name or None,
+            "country": name if team_type == "international" else None,
+            "team_type": team_type,
+            "data_source": "api",
+        },
+        summary,
+    )
 
 
 def save_venue(venue_id, venue: dict, summary=None) -> None:
     """Upsert one venue."""
     if not venue_id or not venue.get("venue_name"):
         return
-    upsert_row("venues", ["venue_id"], {
-        "venue_id": int(venue_id), "venue_name": venue["venue_name"],
-        "city": venue.get("city"), "country": venue.get("country"),
-        "capacity": venue.get("capacity"), "data_source": "api",
-    }, summary)
+    upsert_row(
+        "venues",
+        ["venue_id"],
+        {
+            "venue_id": int(venue_id),
+            "venue_name": venue["venue_name"],
+            "city": venue.get("city"),
+            "country": venue.get("country"),
+            "capacity": venue.get("capacity"),
+            "data_source": "api",
+        },
+        summary,
+    )
 
 
 def save_series(series: dict, summary=None) -> None:
     """Upsert one series."""
-    upsert_row("series", ["series_id"], {
-        "series_id": series["series_id"], "series_name": series["series_name"],
-        "host_country": series.get("host_country"), "match_type": series.get("match_type"),
-        "start_date": series.get("start_date"), "end_date": series.get("end_date"),
-        "total_matches": series.get("total_matches"), "data_source": "api",
-    }, summary)
+    upsert_row(
+        "series",
+        ["series_id"],
+        {
+            "series_id": series["series_id"],
+            "series_name": series["series_name"],
+            "host_country": series.get("host_country"),
+            "match_type": series.get("match_type"),
+            "start_date": series.get("start_date"),
+            "end_date": series.get("end_date"),
+            "total_matches": series.get("total_matches"),
+            "data_source": "api",
+        },
+        summary,
+    )
 
 
 def save_player(player: dict, summary=None) -> None:
@@ -772,7 +851,10 @@ def _team_id_by_name(name: str | None, match: dict) -> int | None:
         return None
     lowered = name.strip().lower()
     for side in ("team1", "team2"):
-        if lowered in (str(match.get(side, "")).lower(), str(match.get(f"{side}_short", "")).lower()):
+        if lowered in (
+            str(match.get(side, "")).lower(),
+            str(match.get(f"{side}_short", "")).lower(),
+        ):
             return match.get(f"{side}_id")
     return None
 
@@ -790,23 +872,28 @@ def save_match(match: dict, summary=None) -> bool:
     start = match.get("start_ist")
     winner_id = match.get("winner_id") or _team_id_by_name(match.get("winner_name"), match)
     toss_id = match.get("toss_winner_id") or _team_id_by_name(match.get("toss_winner_name"), match)
-    upsert_row("matches", ["match_id"], {
-        "match_id": match["match_id"],
-        "series_id": match.get("series_id_db"),
-        "match_description": match.get("match_desc"),
-        "match_format": match["format"],
-        "team1_id": match["team1_id"],
-        "team2_id": match["team2_id"],
-        "venue_id": match.get("venue_id_db"),
-        "match_date": start.date() if start else date.today(),
-        "status": map_state(match.get("state")),
-        "toss_winner_id": toss_id,
-        "toss_decision": match.get("toss_decision"),
-        "winner_id": winner_id,
-        "victory_margin": match.get("victory_margin"),
-        "victory_type": match.get("victory_type"),
-        "data_source": "api",
-    }, summary)
+    upsert_row(
+        "matches",
+        ["match_id"],
+        {
+            "match_id": match["match_id"],
+            "series_id": match.get("series_id_db"),
+            "match_description": match.get("match_desc"),
+            "match_format": match["format"],
+            "team1_id": match["team1_id"],
+            "team2_id": match["team2_id"],
+            "venue_id": match.get("venue_id_db"),
+            "match_date": start.date() if start else date.today(),
+            "status": map_state(match.get("state")),
+            "toss_winner_id": toss_id,
+            "toss_decision": match.get("toss_decision"),
+            "winner_id": winner_id,
+            "victory_margin": match.get("victory_margin"),
+            "victory_type": match.get("victory_type"),
+            "data_source": "api",
+        },
+        summary,
+    )
     return True
 
 
@@ -816,10 +903,16 @@ def save_scorecard(match: dict, innings_list: list[dict], summary=None) -> None:
     Players appearing in the scorecard but not yet in the ``players`` table
     are inserted with the information available (name + team).
     """
-    team_names = {match.get("team1_id"): match.get("team1"), match.get("team2_id"): match.get("team2")}
+    team_names = {
+        match.get("team1_id"): match.get("team1"),
+        match.get("team2_id"): match.get("team2"),
+    }
     for innings in innings_list:
-        bat_team = innings.get("bat_team_id") or _team_id_by_name(innings.get("bat_team"), match) \
+        bat_team = (
+            innings.get("bat_team_id")
+            or _team_id_by_name(innings.get("bat_team"), match)
             or _team_id_by_name(innings.get("bat_team_short"), match)
+        )
         bowl_team = innings.get("bowl_team_id")
         if not bowl_team and bat_team:
             bowl_team = match["team2_id"] if bat_team == match["team1_id"] else match["team1_id"]
@@ -828,39 +921,85 @@ def save_scorecard(match: dict, innings_list: list[dict], summary=None) -> None:
         for bat in innings["batting"]:
             if not bat["player_id"]:
                 continue
-            save_player({"player_id": bat["player_id"], "full_name": bat["name"],
-                         "team_id": bat_team, "country": team_names.get(bat_team)}, summary)
-            upsert_row("batting_scorecard", ["match_id", "innings_no", "player_id"], {
-                "match_id": match["match_id"], "innings_no": innings_no,
-                "player_id": bat["player_id"], "team_id": bat_team,
-                "batting_position": bat["batting_position"], "runs": bat["runs"],
-                "balls_faced": bat["balls"], "fours": bat["fours"], "sixes": bat["sixes"],
-                "strike_rate": bat["strike_rate"], "dismissal": bat["dismissal"][:200],
-                "data_source": "api",
-            }, summary)
+            save_player(
+                {
+                    "player_id": bat["player_id"],
+                    "full_name": bat["name"],
+                    "team_id": bat_team,
+                    "country": team_names.get(bat_team),
+                },
+                summary,
+            )
+            upsert_row(
+                "batting_scorecard",
+                ["match_id", "innings_no", "player_id"],
+                {
+                    "match_id": match["match_id"],
+                    "innings_no": innings_no,
+                    "player_id": bat["player_id"],
+                    "team_id": bat_team,
+                    "batting_position": bat["batting_position"],
+                    "runs": bat["runs"],
+                    "balls_faced": bat["balls"],
+                    "fours": bat["fours"],
+                    "sixes": bat["sixes"],
+                    "strike_rate": bat["strike_rate"],
+                    "dismissal": bat["dismissal"][:200],
+                    "data_source": "api",
+                },
+                summary,
+            )
 
         for bowl in innings["bowling"]:
             if not bowl["player_id"]:
                 continue
-            save_player({"player_id": bowl["player_id"], "full_name": bowl["name"],
-                         "team_id": bowl_team, "country": team_names.get(bowl_team)}, summary)
-            upsert_row("bowling_scorecard", ["match_id", "innings_no", "player_id"], {
-                "match_id": match["match_id"], "innings_no": innings_no,
-                "player_id": bowl["player_id"], "team_id": bowl_team,
-                "overs": bowl["overs"], "maidens": bowl["maidens"],
-                "runs_conceded": bowl["runs"], "wickets": min(bowl["wickets"], 10),
-                "economy": bowl["economy"], "data_source": "api",
-            }, summary)
+            save_player(
+                {
+                    "player_id": bowl["player_id"],
+                    "full_name": bowl["name"],
+                    "team_id": bowl_team,
+                    "country": team_names.get(bowl_team),
+                },
+                summary,
+            )
+            upsert_row(
+                "bowling_scorecard",
+                ["match_id", "innings_no", "player_id"],
+                {
+                    "match_id": match["match_id"],
+                    "innings_no": innings_no,
+                    "player_id": bowl["player_id"],
+                    "team_id": bowl_team,
+                    "overs": bowl["overs"],
+                    "maidens": bowl["maidens"],
+                    "runs_conceded": bowl["runs"],
+                    "wickets": min(bowl["wickets"], 10),
+                    "economy": bowl["economy"],
+                    "data_source": "api",
+                },
+                summary,
+            )
 
 
 _BATTING_FIELDS = {
-    "matches": "matches", "innings": "innings", "runs": "runs", "not out": "not_outs",
-    "average": "batting_average", "sr": "strike_rate", "100s": "hundreds",
-    "50s": "fifties", "highest": "highest_score", "fours": "fours", "sixes": "sixes",
+    "matches": "matches",
+    "innings": "innings",
+    "runs": "runs",
+    "not out": "not_outs",
+    "average": "batting_average",
+    "sr": "strike_rate",
+    "100s": "hundreds",
+    "50s": "fifties",
+    "highest": "highest_score",
+    "fours": "fours",
+    "sixes": "sixes",
 }
 _BOWLING_FIELDS = {
-    "wickets": "wickets", "avg": "bowling_average", "eco": "economy",
-    "bbi": "best_bowling", "5w": "five_wicket_hauls",
+    "wickets": "wickets",
+    "avg": "bowling_average",
+    "eco": "economy",
+    "bbi": "best_bowling",
+    "5w": "five_wicket_hauls",
 }
 
 
@@ -882,7 +1021,12 @@ def career_rows(player_id: int, batting: pd.DataFrame, bowling: pd.DataFrame) ->
                     row[column] = to_float(value, None)
                 else:
                     row[column] = to_int(value, 0)
-        if bowling is not None and not bowling.empty and fmt in bowling.columns and "matches" not in row:
+        if (
+            bowling is not None
+            and not bowling.empty
+            and fmt in bowling.columns
+            and "matches" not in row
+        ):
             matches = bowling[fmt].get("Matches")
             row["matches"] = to_int(matches, 0)
         if row.get("matches"):
@@ -890,8 +1034,9 @@ def career_rows(player_id: int, batting: pd.DataFrame, bowling: pd.DataFrame) ->
     return rows
 
 
-def save_career_stats(player_id: int, batting: pd.DataFrame, bowling: pd.DataFrame,
-                      summary=None) -> int:
+def save_career_stats(
+    player_id: int, batting: pd.DataFrame, bowling: pd.DataFrame, summary=None
+) -> int:
     """Upsert a player's per-format career rows. Returns rows written."""
     rows = career_rows(player_id, batting, bowling)
     for row in rows:

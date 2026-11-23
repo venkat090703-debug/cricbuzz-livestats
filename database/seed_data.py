@@ -123,67 +123,449 @@ VENUES = [
 
 # Name parts used to build fictional player names per country.
 NAME_PARTS = {
-    2: (["Arjun", "Rohan", "Vikram", "Karan", "Aditya", "Siddharth", "Rahul", "Ishan", "Nikhil",
-         "Varun", "Pranav", "Aakash", "Dev", "Harsh", "Manish", "Tarun"],
-        ["Sharma", "Iyer", "Patel", "Reddy", "Nair", "Kulkarni", "Chauhan", "Menon", "Rathore",
-         "Desai", "Joshi", "Pillai", "Saini", "Bhat", "Yadav", "Malhotra"]),
-    4: (["Jack", "Liam", "Mitchell", "Cameron", "Nathan", "Riley", "Lachlan", "Tom", "Josh",
-         "Sam", "Hamish", "Callum", "Brody", "Ethan"],
-        ["Harris", "Walsh", "McKenzie", "Fraser", "Doyle", "Bennett", "Carter", "Whitfield",
-         "Lyle", "Pearce", "Dawson", "Hughes", "Gibson", "Barrett"]),
-    9: (["Oliver", "Harry", "George", "Freddie", "Alfie", "Charlie", "Ben", "Will", "Ollie",
-         "Joe", "Rory", "Toby", "Archie", "Max"],
-        ["Clarke", "Hollis", "Wright", "Ashworth", "Pemberton", "Fletcher", "Hayward", "Brookes",
-         "Thornton", "Lambert", "Barker", "Sutton", "Ellis", "Garner"]),
-    3: (["Hassan", "Usman", "Bilal", "Fahad", "Imran", "Zain", "Saad", "Hamza", "Kamran",
-         "Faisal", "Shoaib", "Asad", "Junaid", "Talha"],
-        ["Malik", "Qureshi", "Butt", "Siddiqui", "Akhtar", "Chaudhry", "Raza", "Mirza", "Abbasi",
-         "Javed", "Hashmi", "Sheikh", "Iqbal", "Rana"]),
-    11: (["Thabo", "Pieter", "Johan", "Sipho", "Ruan", "Kagiso", "Dewald", "Lungi", "Wiaan",
-          "Tristan", "Morne", "Heinrich", "Andile", "Kyle"],
-         ["van Wyk", "Botha", "Ndlovu", "du Toit", "Mokoena", "Pretorius", "Venter", "Khumalo",
-          "Steyn", "Erasmus", "Nkosi", "Fourie", "Smit", "Jacobs"]),
-    13: (["Blair", "Finn", "Hamish", "Kane", "Logan", "Mason", "Ross", "Tane", "Will", "Corey",
-          "Devon", "Scott", "Ajaz", "Glenn"],
-         ["Henare", "McLeod", "Thompson", "Ngata", "Sinclair", "Fergus", "Wallace", "Robertson",
-          "Paterson", "Mackay", "Kerr", "Anderson", "Reid", "Hughes"]),
-    5: (["Kasun", "Dinesh", "Lahiru", "Nuwan", "Chamika", "Pathum", "Dhananjaya", "Kusal",
-         "Wanindu", "Charith", "Asitha", "Dilshan", "Ramesh", "Sadeera"],
-        ["Perera", "Fernando", "Silva", "Jayasuriya", "Bandara", "Rajapaksa", "Mendis",
-         "Herath", "Gunaratne", "Wickrama", "Dissanayake", "Kumara", "Samarawickrama",
-         "Ranasinghe"]),
-    10: (["Shai", "Jason", "Nicholas", "Alzarri", "Kyle", "Brandon", "Rovman", "Akeal",
-          "Kemar", "Roston", "Jermaine", "Shamarh", "Obed", "Gudakesh"],
-         ["Joseph", "Thomas", "Charles", "Holder", "Campbell", "Phillip", "Greaves", "Blackwood",
-          "Mayers", "Walsh", "Seales", "Motie", "Brathwaite", "Hope"]),
-    6: (["Tamim", "Mushfiq", "Litton", "Taskin", "Mehidy", "Najmul", "Shoriful", "Afif",
-         "Towhid", "Mahmud", "Nasum", "Ebadot", "Zakir", "Jaker"],
-        ["Hossain", "Rahman", "Islam", "Ahmed", "Hasan", "Chowdhury", "Uddin", "Karim", "Miah",
-         "Sarkar", "Das", "Alam", "Haque", "Ali"]),
-    96: (["Rahmat", "Ibrahim", "Najib", "Azmat", "Fazal", "Noor", "Gulbadin", "Hashmat",
-          "Ikram", "Karim", "Sediq", "Farid", "Naveen", "Zia"],
-         ["Zadran", "Shah", "Omarzai", "Farooqi", "Ahmad", "Naib", "Shahidi", "Alikhil",
-          "Janat", "Atal", "Malik", "Safi", "Stanikzai", "Khan"]),
-    27: (["Paul", "Andrew", "Harry", "Lorcan", "Curtis", "Mark", "Barry", "George", "Gareth",
-          "Josh", "Neil", "Fionn", "Conor", "Ross"],
-         ["Stirling", "Balbirnie", "Tector", "Tucker", "Campher", "Adair", "McCarthy",
-          "Dockrell", "Delany", "Little", "Rock", "Hand", "Olphert", "Murphy"]),
-    12: (["Tendai", "Blessing", "Richard", "Wellington", "Sikandar", "Craig", "Tinashe",
-          "Brian", "Clive", "Wessly", "Ryan", "Luke", "Joylord", "Tony"],
-         ["Chatara", "Muzarabani", "Ngarava", "Masakadza", "Raza", "Ervine", "Kamunhukamwe",
-          "Bennett", "Madande", "Madhevere", "Burl", "Jongwe", "Gumbie", "Munyonga"]),
+    2: (
+        [
+            "Arjun",
+            "Rohan",
+            "Vikram",
+            "Karan",
+            "Aditya",
+            "Siddharth",
+            "Rahul",
+            "Ishan",
+            "Nikhil",
+            "Varun",
+            "Pranav",
+            "Aakash",
+            "Dev",
+            "Harsh",
+            "Manish",
+            "Tarun",
+        ],
+        [
+            "Sharma",
+            "Iyer",
+            "Patel",
+            "Reddy",
+            "Nair",
+            "Kulkarni",
+            "Chauhan",
+            "Menon",
+            "Rathore",
+            "Desai",
+            "Joshi",
+            "Pillai",
+            "Saini",
+            "Bhat",
+            "Yadav",
+            "Malhotra",
+        ],
+    ),
+    4: (
+        [
+            "Jack",
+            "Liam",
+            "Mitchell",
+            "Cameron",
+            "Nathan",
+            "Riley",
+            "Lachlan",
+            "Tom",
+            "Josh",
+            "Sam",
+            "Hamish",
+            "Callum",
+            "Brody",
+            "Ethan",
+        ],
+        [
+            "Harris",
+            "Walsh",
+            "McKenzie",
+            "Fraser",
+            "Doyle",
+            "Bennett",
+            "Carter",
+            "Whitfield",
+            "Lyle",
+            "Pearce",
+            "Dawson",
+            "Hughes",
+            "Gibson",
+            "Barrett",
+        ],
+    ),
+    9: (
+        [
+            "Oliver",
+            "Harry",
+            "George",
+            "Freddie",
+            "Alfie",
+            "Charlie",
+            "Ben",
+            "Will",
+            "Ollie",
+            "Joe",
+            "Rory",
+            "Toby",
+            "Archie",
+            "Max",
+        ],
+        [
+            "Clarke",
+            "Hollis",
+            "Wright",
+            "Ashworth",
+            "Pemberton",
+            "Fletcher",
+            "Hayward",
+            "Brookes",
+            "Thornton",
+            "Lambert",
+            "Barker",
+            "Sutton",
+            "Ellis",
+            "Garner",
+        ],
+    ),
+    3: (
+        [
+            "Hassan",
+            "Usman",
+            "Bilal",
+            "Fahad",
+            "Imran",
+            "Zain",
+            "Saad",
+            "Hamza",
+            "Kamran",
+            "Faisal",
+            "Shoaib",
+            "Asad",
+            "Junaid",
+            "Talha",
+        ],
+        [
+            "Malik",
+            "Qureshi",
+            "Butt",
+            "Siddiqui",
+            "Akhtar",
+            "Chaudhry",
+            "Raza",
+            "Mirza",
+            "Abbasi",
+            "Javed",
+            "Hashmi",
+            "Sheikh",
+            "Iqbal",
+            "Rana",
+        ],
+    ),
+    11: (
+        [
+            "Thabo",
+            "Pieter",
+            "Johan",
+            "Sipho",
+            "Ruan",
+            "Kagiso",
+            "Dewald",
+            "Lungi",
+            "Wiaan",
+            "Tristan",
+            "Morne",
+            "Heinrich",
+            "Andile",
+            "Kyle",
+        ],
+        [
+            "van Wyk",
+            "Botha",
+            "Ndlovu",
+            "du Toit",
+            "Mokoena",
+            "Pretorius",
+            "Venter",
+            "Khumalo",
+            "Steyn",
+            "Erasmus",
+            "Nkosi",
+            "Fourie",
+            "Smit",
+            "Jacobs",
+        ],
+    ),
+    13: (
+        [
+            "Blair",
+            "Finn",
+            "Hamish",
+            "Kane",
+            "Logan",
+            "Mason",
+            "Ross",
+            "Tane",
+            "Will",
+            "Corey",
+            "Devon",
+            "Scott",
+            "Ajaz",
+            "Glenn",
+        ],
+        [
+            "Henare",
+            "McLeod",
+            "Thompson",
+            "Ngata",
+            "Sinclair",
+            "Fergus",
+            "Wallace",
+            "Robertson",
+            "Paterson",
+            "Mackay",
+            "Kerr",
+            "Anderson",
+            "Reid",
+            "Hughes",
+        ],
+    ),
+    5: (
+        [
+            "Kasun",
+            "Dinesh",
+            "Lahiru",
+            "Nuwan",
+            "Chamika",
+            "Pathum",
+            "Dhananjaya",
+            "Kusal",
+            "Wanindu",
+            "Charith",
+            "Asitha",
+            "Dilshan",
+            "Ramesh",
+            "Sadeera",
+        ],
+        [
+            "Perera",
+            "Fernando",
+            "Silva",
+            "Jayasuriya",
+            "Bandara",
+            "Rajapaksa",
+            "Mendis",
+            "Herath",
+            "Gunaratne",
+            "Wickrama",
+            "Dissanayake",
+            "Kumara",
+            "Samarawickrama",
+            "Ranasinghe",
+        ],
+    ),
+    10: (
+        [
+            "Shai",
+            "Jason",
+            "Nicholas",
+            "Alzarri",
+            "Kyle",
+            "Brandon",
+            "Rovman",
+            "Akeal",
+            "Kemar",
+            "Roston",
+            "Jermaine",
+            "Shamarh",
+            "Obed",
+            "Gudakesh",
+        ],
+        [
+            "Joseph",
+            "Thomas",
+            "Charles",
+            "Holder",
+            "Campbell",
+            "Phillip",
+            "Greaves",
+            "Blackwood",
+            "Mayers",
+            "Walsh",
+            "Seales",
+            "Motie",
+            "Brathwaite",
+            "Hope",
+        ],
+    ),
+    6: (
+        [
+            "Tamim",
+            "Mushfiq",
+            "Litton",
+            "Taskin",
+            "Mehidy",
+            "Najmul",
+            "Shoriful",
+            "Afif",
+            "Towhid",
+            "Mahmud",
+            "Nasum",
+            "Ebadot",
+            "Zakir",
+            "Jaker",
+        ],
+        [
+            "Hossain",
+            "Rahman",
+            "Islam",
+            "Ahmed",
+            "Hasan",
+            "Chowdhury",
+            "Uddin",
+            "Karim",
+            "Miah",
+            "Sarkar",
+            "Das",
+            "Alam",
+            "Haque",
+            "Ali",
+        ],
+    ),
+    96: (
+        [
+            "Rahmat",
+            "Ibrahim",
+            "Najib",
+            "Azmat",
+            "Fazal",
+            "Noor",
+            "Gulbadin",
+            "Hashmat",
+            "Ikram",
+            "Karim",
+            "Sediq",
+            "Farid",
+            "Naveen",
+            "Zia",
+        ],
+        [
+            "Zadran",
+            "Shah",
+            "Omarzai",
+            "Farooqi",
+            "Ahmad",
+            "Naib",
+            "Shahidi",
+            "Alikhil",
+            "Janat",
+            "Atal",
+            "Malik",
+            "Safi",
+            "Stanikzai",
+            "Khan",
+        ],
+    ),
+    27: (
+        [
+            "Paul",
+            "Andrew",
+            "Harry",
+            "Lorcan",
+            "Curtis",
+            "Mark",
+            "Barry",
+            "George",
+            "Gareth",
+            "Josh",
+            "Neil",
+            "Fionn",
+            "Conor",
+            "Ross",
+        ],
+        [
+            "Stirling",
+            "Balbirnie",
+            "Tector",
+            "Tucker",
+            "Campher",
+            "Adair",
+            "McCarthy",
+            "Dockrell",
+            "Delany",
+            "Little",
+            "Rock",
+            "Hand",
+            "Olphert",
+            "Murphy",
+        ],
+    ),
+    12: (
+        [
+            "Tendai",
+            "Blessing",
+            "Richard",
+            "Wellington",
+            "Sikandar",
+            "Craig",
+            "Tinashe",
+            "Brian",
+            "Clive",
+            "Wessly",
+            "Ryan",
+            "Luke",
+            "Joylord",
+            "Tony",
+        ],
+        [
+            "Chatara",
+            "Muzarabani",
+            "Ngarava",
+            "Masakadza",
+            "Raza",
+            "Ervine",
+            "Kamunhukamwe",
+            "Bennett",
+            "Madande",
+            "Madhevere",
+            "Burl",
+            "Jongwe",
+            "Gumbie",
+            "Munyonga",
+        ],
+    ),
 }
 
 ROLE_PLAN = ["Batsman"] * 6 + ["Wicket-keeper"] * 2 + ["All-rounder"] * 3 + ["Bowler"] * 6
-PACE_STYLES = ["Right-arm fast", "Right-arm fast-medium", "Left-arm fast-medium", "Right-arm medium"]
+PACE_STYLES = [
+    "Right-arm fast",
+    "Right-arm fast-medium",
+    "Left-arm fast-medium",
+    "Right-arm medium",
+]
 SPIN_STYLES = ["Right-arm offbreak", "Left-arm orthodox", "Right-arm legbreak"]
 
 FORMAT_RULES = {
     # balls per innings, run factor vs Test, base strike rate, extras range,
     # max balls per bowler, typical economy
-    "T20I": {"balls": 120, "run_factor": 0.72, "sr": 132, "extras": (4, 14), "cap": 24, "econ": 8.0},
+    "T20I": {
+        "balls": 120,
+        "run_factor": 0.72,
+        "sr": 132,
+        "extras": (4, 14),
+        "cap": 24,
+        "econ": 8.0,
+    },
     "ODI": {"balls": 300, "run_factor": 1.15, "sr": 96, "extras": (6, 20), "cap": 60, "econ": 5.4},
-    "Test": {"balls": 900, "run_factor": 1.0, "sr": 56, "extras": (5, 25), "cap": 10_000, "econ": 3.3},
+    "Test": {
+        "balls": 900,
+        "run_factor": 1.0,
+        "sr": 56,
+        "extras": (5, 25),
+        "cap": 10_000,
+        "econ": 3.3,
+    },
 }
 MAX_SCORE = {"T20I": 125, "ODI": 210, "Test": 320}
 
@@ -201,7 +583,7 @@ class SeedPlayer:
     debut: date
     bat_mean: float
     sr_factor: float
-    bowl_weight: float       # how often captains give him the ball (0 = never)
+    bowl_weight: float  # how often captains give him the ball (0 = never)
     wicket_skill: float
     econ_factor: float
     batting_style: str
@@ -216,16 +598,25 @@ class SeedPlayer:
 # ---------------------------------------------------------------------------
 def build_teams() -> dict[int, dict]:
     """Return team info keyed by team id."""
-    return {tid: {"team_id": tid, "name": name, "short": short, "strength": strength,
-                  "popularity": pop}
-            for tid, name, short, strength, pop in TEAMS}
+    return {
+        tid: {"team_id": tid, "name": name, "short": short, "strength": strength, "popularity": pop}
+        for tid, name, short, strength, pop in TEAMS
+    }
 
 
 def build_venues() -> list[dict]:
     """Return venue rows with seed ids."""
-    return [{"venue_id": VENUE_ID_START + i, "venue_name": name, "city": city, "country": country,
-             "capacity": capacity, "home_team": home}
-            for i, (name, city, country, capacity, home) in enumerate(VENUES)]
+    return [
+        {
+            "venue_id": VENUE_ID_START + i,
+            "venue_name": name,
+            "city": city,
+            "country": country,
+            "capacity": capacity,
+            "home_team": home,
+        }
+        for i, (name, city, country, capacity, home) in enumerate(VENUES)
+    ]
 
 
 def random_date(start: date, end: date) -> date:
@@ -262,18 +653,40 @@ def build_players(teams: dict[int, dict]) -> dict[int, list[SeedPlayer]]:
                 sr_f, bowl_w, wkt, econ, bowling_style = rng.uniform(0.9, 1.12), 0.0, 0.0, 1.0, None
             elif role == "All-rounder":
                 bat_mean, sr_f = rng.uniform(24, 34), rng.uniform(0.95, 1.2)
-                bowl_w, wkt, econ, bowling_style = 0.65, rng.uniform(0.7, 1.05), rng.uniform(0.95, 1.12), style
+                bowl_w, wkt, econ, bowling_style = (
+                    0.65,
+                    rng.uniform(0.7, 1.05),
+                    rng.uniform(0.95, 1.12),
+                    style,
+                )
             else:
                 bat_mean, sr_f = rng.uniform(5, 13), rng.uniform(0.7, 0.95)
-                bowl_w, wkt, econ, bowling_style = 1.0, rng.uniform(0.9, 1.4), rng.uniform(0.85, 1.08), style
+                bowl_w, wkt, econ, bowling_style = (
+                    1.0,
+                    rng.uniform(0.9, 1.4),
+                    rng.uniform(0.85, 1.08),
+                    style,
+                )
 
-            squad.append(SeedPlayer(
-                player_id=next_id, name=name, team_id=team_id, country=team["name"], role=role,
-                dob=dob, debut=debut, bat_mean=bat_mean, sr_factor=sr_f, bowl_weight=bowl_w,
-                wicket_skill=wkt, econ_factor=econ,
-                batting_style="Left-hand bat" if rng.random() < 0.3 else "Right-hand bat",
-                bowling_style=bowling_style, is_spinner=is_spinner and bowl_w > 0,
-            ))
+            squad.append(
+                SeedPlayer(
+                    player_id=next_id,
+                    name=name,
+                    team_id=team_id,
+                    country=team["name"],
+                    role=role,
+                    dob=dob,
+                    debut=debut,
+                    bat_mean=bat_mean,
+                    sr_factor=sr_f,
+                    bowl_weight=bowl_w,
+                    wicket_skill=wkt,
+                    econ_factor=econ,
+                    batting_style="Left-hand bat" if rng.random() < 0.3 else "Right-hand bat",
+                    bowling_style=bowling_style,
+                    is_spinner=is_spinner and bowl_w > 0,
+                )
+            )
             next_id += 1
         # Stable batting order: better batters bat higher within each role group.
         for rank, player in enumerate(sorted(squad, key=lambda p: -p.bat_mean)):
@@ -287,7 +700,9 @@ def build_players(teams: dict[int, dict]) -> dict[int, list[SeedPlayer]]:
 # ---------------------------------------------------------------------------
 def ordinal(number: int) -> str:
     """Return 1st, 2nd, 3rd, 4th..."""
-    suffix = "th" if 10 <= number % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(number % 10, "th")
+    suffix = (
+        "th" if 10 <= number % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(number % 10, "th")
+    )
     return f"{number}{suffix}"
 
 
@@ -306,7 +721,10 @@ def tour_plan(home: int, away: int) -> list[str]:
     both_test = home in TEST_NATIONS and away in TEST_NATIONS
     options = [(["T20I"] * rng.randint(3, 5), 3), (["ODI"] * 3, 3), (["ODI"] * 3 + ["T20I"] * 3, 3)]
     if both_test:
-        options += [(["Test"] * rng.randint(2, 4), 3), (["Test"] * 2 + ["ODI"] * 3 + ["T20I"] * 3, 2)]
+        options += [
+            (["Test"] * rng.randint(2, 4), 3),
+            (["Test"] * 2 + ["ODI"] * 3 + ["T20I"] * 3, 2),
+        ]
     plans, weights = zip(*options)
     return list(rng.choices(plans, weights)[0])
 
@@ -338,22 +756,38 @@ def build_schedule(teams: dict[int, dict], venues: list[dict]) -> tuple[list[dic
         tour_fixtures = []
         for fmt in formats:
             counters[fmt] += 1
-            tour_fixtures.append({
-                "match_id": match_id, "series_id": series_id, "format": fmt,
-                "description": f"{ordinal(counters[fmt])} {fmt}",
-                "home": home, "away": away, "date": day,
-                "venue": rng.choice(venues_by_home[home]),
-            })
+            tour_fixtures.append(
+                {
+                    "match_id": match_id,
+                    "series_id": series_id,
+                    "format": fmt,
+                    "description": f"{ordinal(counters[fmt])} {fmt}",
+                    "home": home,
+                    "away": away,
+                    "date": day,
+                    "venue": rng.choice(venues_by_home[home]),
+                }
+            )
             match_id += 1
-            day += timedelta(days={"Test": rng.randint(7, 10), "ODI": rng.randint(2, 4),
-                                   "T20I": rng.randint(2, 3)}[fmt])
+            day += timedelta(
+                days={
+                    "Test": rng.randint(7, 10),
+                    "ODI": rng.randint(2, 4),
+                    "T20I": rng.randint(2, 3),
+                }[fmt]
+            )
         kinds = set(formats)
-        series_rows.append({
-            "series_id": series_id, "series_name": name, "host_country": host_country,
-            "match_type": kinds.pop() if len(kinds) == 1 else "Mixed",
-            "start_date": start, "end_date": tour_fixtures[-1]["date"],
-            "total_matches": len(tour_fixtures),
-        })
+        series_rows.append(
+            {
+                "series_id": series_id,
+                "series_name": name,
+                "host_country": host_country,
+                "match_type": kinds.pop() if len(kinds) == 1 else "Mixed",
+                "start_date": start,
+                "end_date": tour_fixtures[-1]["date"],
+                "total_matches": len(tour_fixtures),
+            }
+        )
         fixtures.extend(tour_fixtures)
         series_id += 1
         start += timedelta(days=rng.randint(16, 30))
@@ -412,9 +846,15 @@ def overs_text(balls: int) -> float:
     return float(f"{balls // 6}.{balls % 6}")
 
 
-def simulate_innings(batting: list[SeedPlayer], bowling: list[SeedPlayer], fmt: str,
-                     bat_strength: float, bowl_strength: float,
-                     target: int | None = None, max_balls: int | None = None) -> dict:
+def simulate_innings(
+    batting: list[SeedPlayer],
+    bowling: list[SeedPlayer],
+    fmt: str,
+    bat_strength: float,
+    bowl_strength: float,
+    target: int | None = None,
+    max_balls: int | None = None,
+) -> dict:
     """Simulate one innings and return batting rows, bowling rows and totals."""
     rules = FORMAT_RULES[fmt]
     limit = max_balls or rules["balls"]
@@ -438,8 +878,9 @@ def simulate_innings(batting: list[SeedPlayer], bowling: list[SeedPlayer], fmt: 
             runs = max(target - total, 0) + rng.choice([0, 0, 0, 1, 2, 3])
             balls = min(max(1, round(runs * 100 / strike)), remaining)
             out = False
-        rows.append({"player": player, "position": position, "runs": runs, "balls": balls,
-                     "out": out})
+        rows.append(
+            {"player": player, "position": position, "runs": runs, "balls": balls, "out": out}
+        )
         total += runs
         balls_used += balls
         wickets += 1 if out else 0
@@ -450,18 +891,26 @@ def simulate_innings(batting: list[SeedPlayer], bowling: list[SeedPlayer], fmt: 
         if target:
             runs = max(min(runs, target - total - 1), 0)
         balls = min(max(runs, 1), max(limit - balls_used, 0)) if runs or limit > balls_used else 0
-        rows.append({"player": batting[10], "position": 11, "runs": runs, "balls": balls,
-                     "out": False})
+        rows.append(
+            {"player": batting[10], "position": 11, "runs": runs, "balls": balls, "out": False}
+        )
         total += runs
         balls_used += balls
 
     bowling_rows = allocate_bowling(bowling, fmt, balls_used, total - extras + int(extras * 0.55))
     assign_dismissals(rows, bowling, bowling_rows, fmt)
-    return {"batting": rows, "bowling": bowling_rows, "total": total, "wickets": wickets,
-            "balls": balls_used}
+    return {
+        "batting": rows,
+        "bowling": bowling_rows,
+        "total": total,
+        "wickets": wickets,
+        "balls": balls_used,
+    }
 
 
-def allocate_bowling(bowling_xi: list[SeedPlayer], fmt: str, balls: int, runs_pool: int) -> list[dict]:
+def allocate_bowling(
+    bowling_xi: list[SeedPlayer], fmt: str, balls: int, runs_pool: int
+) -> list[dict]:
     """Share the innings' overs and runs among the bowlers."""
     attack = [p for p in bowling_xi if p.bowl_weight > 0] or bowling_xi[-5:]
     cap_overs = FORMAT_RULES[fmt]["cap"] // 6
@@ -482,7 +931,9 @@ def allocate_bowling(bowling_xi: list[SeedPlayer], fmt: str, balls: int, runs_po
     balls_by = {p.player_id: overs[p.player_id] * 6 for p in bowled}
     if spare_balls:
         balls_by[last.player_id] += spare_balls
-    weights = {p.player_id: balls_by[p.player_id] * p.econ_factor * rng.uniform(0.8, 1.2) for p in bowled}
+    weights = {
+        p.player_id: balls_by[p.player_id] * p.econ_factor * rng.uniform(0.8, 1.2) for p in bowled
+    }
     weight_sum = sum(weights.values()) or 1
     rows, assigned = [], 0
     for index, player in enumerate(bowled):
@@ -495,14 +946,23 @@ def allocate_bowling(bowling_xi: list[SeedPlayer], fmt: str, balls: int, runs_po
         max_maidens = ball_count // 6
         maiden_rate = {"T20I": 0.03, "ODI": 0.08, "Test": 0.22}[fmt]
         maidens = min(sum(rng.random() < maiden_rate for _ in range(max_maidens)), max_maidens)
-        rows.append({"player": player, "balls": ball_count, "overs": overs_text(ball_count),
-                     "maidens": maidens, "runs": runs, "wickets": 0,
-                     "economy": round(runs * 6 / ball_count, 2) if ball_count else 0.0})
+        rows.append(
+            {
+                "player": player,
+                "balls": ball_count,
+                "overs": overs_text(ball_count),
+                "maidens": maidens,
+                "runs": runs,
+                "wickets": 0,
+                "economy": round(runs * 6 / ball_count, 2) if ball_count else 0.0,
+            }
+        )
     return rows
 
 
-def assign_dismissals(batting_rows: list[dict], bowling_xi: list[SeedPlayer],
-                      bowling_rows: list[dict], fmt: str) -> None:
+def assign_dismissals(
+    batting_rows: list[dict], bowling_xi: list[SeedPlayer], bowling_rows: list[dict], fmt: str
+) -> None:
     """Give each dismissed batter a dismissal text and credit bowler/fielder."""
     keeper = next((p for p in bowling_xi if p.role == "Wicket-keeper"), bowling_xi[0])
     for row in batting_rows:
@@ -514,8 +974,9 @@ def assign_dismissals(batting_rows: list[dict], bowling_xi: list[SeedPlayer],
             row["dismissal"] = f"run out ({fielder.name})"
             fielder.stats[fmt]["run_outs"] += 1
             continue
-        bowler_row = rng.choices(bowling_rows, [r["balls"] * (r["player"].wicket_skill + 0.15)
-                                                for r in bowling_rows])[0]
+        bowler_row = rng.choices(
+            bowling_rows, [r["balls"] * (r["player"].wicket_skill + 0.15) for r in bowling_rows]
+        )[0]
         if bowler_row["wickets"] >= 10:
             bowler_row = min(bowling_rows, key=lambda r: r["wickets"])
         bowler = bowler_row["player"]
@@ -547,15 +1008,16 @@ def simulate_match(fixture: dict, teams: dict, squads: dict) -> dict:
     second = away if first == home else home
 
     strength = {t: teams[t]["strength"] * rng.uniform(0.9, 1.1) for t in (home, away)}
-    strength[home] *= 1.06            # home advantage
-    strength[toss_winner] *= 1.03     # small toss advantage
+    strength[home] *= 1.06  # home advantage
+    strength[toss_winner] *= 1.03  # small toss advantage
     xi = {t: pick_xi(squads[t], fixture["date"]) for t in (home, away)}
 
     innings = []
     if fmt in ("ODI", "T20I"):
         inn1 = simulate_innings(xi[first], xi[second], fmt, strength[first], strength[second])
-        inn2 = simulate_innings(xi[second], xi[first], fmt, strength[second], strength[first],
-                                target=inn1["total"] + 1)
+        inn2 = simulate_innings(
+            xi[second], xi[first], fmt, strength[second], strength[first], target=inn1["total"] + 1
+        )
         innings = [(first, second, inn1), (second, first, inn2)]
         if inn2["total"] > inn1["total"]:
             winner, vtype, margin = second, "wickets", 10 - inn2["wickets"]
@@ -566,15 +1028,28 @@ def simulate_match(fixture: dict, teams: dict, squads: dict) -> dict:
     else:
         inn1 = simulate_innings(xi[first], xi[second], fmt, strength[first], strength[second])
         inn2 = simulate_innings(xi[second], xi[first], fmt, strength[second], strength[first])
-        inn3 = simulate_innings(xi[first], xi[second], fmt, strength[first], strength[second],
-                                max_balls=rng.randint(420, 720))
+        inn3 = simulate_innings(
+            xi[first],
+            xi[second],
+            fmt,
+            strength[first],
+            strength[second],
+            max_balls=rng.randint(420, 720),
+        )
         innings = [(first, second, inn1), (second, first, inn2), (first, second, inn3)]
         lead_needed = inn1["total"] + inn3["total"] - inn2["total"]
         if lead_needed < 0:
             winner, vtype, margin = second, "innings", -lead_needed
         else:
-            inn4 = simulate_innings(xi[second], xi[first], fmt, strength[second], strength[first],
-                                    target=lead_needed + 1, max_balls=rng.randint(480, 600))
+            inn4 = simulate_innings(
+                xi[second],
+                xi[first],
+                fmt,
+                strength[second],
+                strength[first],
+                target=lead_needed + 1,
+                max_balls=rng.randint(480, 600),
+            )
             innings.append((second, first, inn4))
             if inn4["total"] > lead_needed:
                 winner, vtype, margin = second, "wickets", 10 - inn4["wickets"]
@@ -586,15 +1061,30 @@ def simulate_match(fixture: dict, teams: dict, squads: dict) -> dict:
             else:
                 winner, vtype, margin = None, "draw", None
 
-    return {"toss_winner": toss_winner, "toss_decision": toss_decision, "winner": winner,
-            "victory_type": vtype, "margin": margin, "innings": innings, "xi": xi}
+    return {
+        "toss_winner": toss_winner,
+        "toss_decision": toss_decision,
+        "winner": winner,
+        "victory_type": vtype,
+        "margin": margin,
+        "innings": innings,
+        "xi": xi,
+    }
 
 
 # ---------------------------------------------------------------------------
 # Career statistics
 # ---------------------------------------------------------------------------
-def record_innings(match_id: int, fmt: str, innings_no: int, bat_team: int, bowl_team: int,
-                   innings: dict, batting_rows: list, bowling_rows: list) -> None:
+def record_innings(
+    match_id: int,
+    fmt: str,
+    innings_no: int,
+    bat_team: int,
+    bowl_team: int,
+    innings: dict,
+    batting_rows: list,
+    bowling_rows: list,
+) -> None:
     """Store scorecard rows for the DB and add them to each player's totals."""
     for row in innings["batting"]:
         player, runs, balls = row["player"], row["runs"], row["balls"]
@@ -609,13 +1099,22 @@ def record_innings(match_id: int, fmt: str, innings_no: int, bat_team: int, bowl
         stats["hundreds"] += 1 if runs >= 100 else 0
         stats["fifties"] += 1 if 50 <= runs < 100 else 0
         stats["highest"] = max(stats["highest"], runs)
-        batting_rows.append({
-            "match_id": match_id, "innings_no": innings_no, "player_id": player.player_id,
-            "team_id": bat_team, "batting_position": row["position"], "runs": runs,
-            "balls_faced": balls, "fours": fours, "sixes": sixes,
-            "strike_rate": round(runs * 100 / balls, 2) if balls else 0.0,
-            "dismissal": row["dismissal"], "data_source": "seed",
-        })
+        batting_rows.append(
+            {
+                "match_id": match_id,
+                "innings_no": innings_no,
+                "player_id": player.player_id,
+                "team_id": bat_team,
+                "batting_position": row["position"],
+                "runs": runs,
+                "balls_faced": balls,
+                "fours": fours,
+                "sixes": sixes,
+                "strike_rate": round(runs * 100 / balls, 2) if balls else 0.0,
+                "dismissal": row["dismissal"],
+                "data_source": "seed",
+            }
+        )
     for row in innings["bowling"]:
         player = row["player"]
         stats = player.stats[fmt]
@@ -626,12 +1125,20 @@ def record_innings(match_id: int, fmt: str, innings_no: int, bat_team: int, bowl
         best = (row["wickets"], -row["runs"])
         if best > (stats["best_w"], -stats.get("best_r", 10_000)):
             stats["best_w"], stats["best_r"] = row["wickets"], row["runs"]
-        bowling_rows.append({
-            "match_id": match_id, "innings_no": innings_no, "player_id": player.player_id,
-            "team_id": bowl_team, "overs": row["overs"], "maidens": row["maidens"],
-            "runs_conceded": row["runs"], "wickets": row["wickets"], "economy": row["economy"],
-            "data_source": "seed",
-        })
+        bowling_rows.append(
+            {
+                "match_id": match_id,
+                "innings_no": innings_no,
+                "player_id": player.player_id,
+                "team_id": bowl_team,
+                "overs": row["overs"],
+                "maidens": row["maidens"],
+                "runs_conceded": row["runs"],
+                "wickets": row["wickets"],
+                "economy": row["economy"],
+                "data_source": "seed",
+            }
+        )
 
 
 def add_pre2020_career(player: SeedPlayer) -> None:
@@ -668,7 +1175,9 @@ def add_pre2020_career(player: SeedPlayer) -> None:
             stats["highest"] = max(stats["highest"], runs)
         if player.bowl_weight > 0:
             econ = FORMAT_RULES[fmt]["econ"] * player.econ_factor
-            balls_per_match = {"Test": 150, "ODI": 48, "T20I": 21}[fmt] * min(player.bowl_weight + 0.2, 1)
+            balls_per_match = {"Test": 150, "ODI": 48, "T20I": 21}[fmt] * min(
+                player.bowl_weight + 0.2, 1
+            )
             for _ in range(matches):
                 balls = int(balls_per_match * rng.uniform(0.5, 1.3))
                 runs = int(balls / 6 * econ * rng.uniform(0.7, 1.3))
@@ -682,7 +1191,9 @@ def add_pre2020_career(player: SeedPlayer) -> None:
                     stats["best_w"], stats["best_r"] = wickets, runs
         fielding = {"Wicket-keeper": 1.6}.get(player.role, 0.35)
         stats["catches"] += int(matches * fielding * rng.uniform(0.7, 1.2))
-        stats["stumpings"] += int(matches * 0.15 * rng.uniform(0.5, 1.5)) if player.role == "Wicket-keeper" else 0
+        stats["stumpings"] += (
+            int(matches * 0.15 * rng.uniform(0.5, 1.5)) if player.role == "Wicket-keeper" else 0
+        )
         stats["run_outs"] += int(matches * 0.05 * rng.uniform(0.3, 1.5))
 
 
@@ -694,26 +1205,48 @@ def career_rows(players: list[SeedPlayer]) -> list[dict]:
             stats = player.stats.get(fmt)
             if not stats or not stats.get("matches"):
                 continue
-            innings, not_outs, runs = int(stats["innings"]), int(stats["not_outs"]), int(stats["runs"])
+            innings, not_outs, runs = (
+                int(stats["innings"]),
+                int(stats["not_outs"]),
+                int(stats["runs"]),
+            )
             dismissals = innings - not_outs
             wickets = int(stats["wickets"])
             balls_bowled = stats["balls_bowled"]
-            rows.append({
-                "player_id": player.player_id, "format": fmt, "matches": int(stats["matches"]),
-                "innings": innings, "not_outs": not_outs, "runs": runs,
-                "batting_average": round(runs / dismissals, 2) if dismissals else None,
-                "strike_rate": round(runs * 100 / stats["balls_faced"], 2) if stats["balls_faced"] else None,
-                "hundreds": int(stats["hundreds"]), "fifties": int(stats["fifties"]),
-                "highest_score": int(stats["highest"]) if innings else None,
-                "fours": int(stats["fours"]), "sixes": int(stats["sixes"]),
-                "wickets": wickets,
-                "bowling_average": round(stats["runs_conceded"] / wickets, 2) if wickets else None,
-                "economy": round(stats["runs_conceded"] * 6 / balls_bowled, 2) if balls_bowled else None,
-                "best_bowling": f"{int(stats['best_w'])}/{int(stats['best_r'])}" if balls_bowled else None,
-                "five_wicket_hauls": int(stats["five_wickets"]),
-                "catches": int(stats["catches"]), "stumpings": int(stats["stumpings"]),
-                "run_outs": int(stats["run_outs"]), "data_source": "seed",
-            })
+            rows.append(
+                {
+                    "player_id": player.player_id,
+                    "format": fmt,
+                    "matches": int(stats["matches"]),
+                    "innings": innings,
+                    "not_outs": not_outs,
+                    "runs": runs,
+                    "batting_average": round(runs / dismissals, 2) if dismissals else None,
+                    "strike_rate": round(runs * 100 / stats["balls_faced"], 2)
+                    if stats["balls_faced"]
+                    else None,
+                    "hundreds": int(stats["hundreds"]),
+                    "fifties": int(stats["fifties"]),
+                    "highest_score": int(stats["highest"]) if innings else None,
+                    "fours": int(stats["fours"]),
+                    "sixes": int(stats["sixes"]),
+                    "wickets": wickets,
+                    "bowling_average": round(stats["runs_conceded"] / wickets, 2)
+                    if wickets
+                    else None,
+                    "economy": round(stats["runs_conceded"] * 6 / balls_bowled, 2)
+                    if balls_bowled
+                    else None,
+                    "best_bowling": f"{int(stats['best_w'])}/{int(stats['best_r'])}"
+                    if balls_bowled
+                    else None,
+                    "five_wicket_hauls": int(stats["five_wickets"]),
+                    "catches": int(stats["catches"]),
+                    "stumpings": int(stats["stumpings"]),
+                    "run_outs": int(stats["run_outs"]),
+                    "data_source": "seed",
+                }
+            )
     return rows
 
 
@@ -722,8 +1255,15 @@ def career_rows(players: list[SeedPlayer]) -> list[dict]:
 # ---------------------------------------------------------------------------
 def clear_previous_seed() -> None:
     """Delete earlier seed rows (children first, so foreign keys stay valid)."""
-    for table in ("player_career_stats", "bowling_scorecard", "batting_scorecard", "matches",
-                  "series", "players", "venues"):
+    for table in (
+        "player_career_stats",
+        "bowling_scorecard",
+        "batting_scorecard",
+        "matches",
+        "series",
+        "players",
+        "venues",
+    ):
         execute(f"DELETE FROM {table} WHERE data_source = 'seed'")
 
 
@@ -732,8 +1272,9 @@ def insert_rows(table: str, rows: list[dict]) -> int:
     if not rows:
         return 0
     columns = list(rows[0])
-    sql = (f"INSERT INTO {table} ({', '.join(columns)}) "
-           f"VALUES ({', '.join(':' + c for c in columns)})")
+    sql = (
+        f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({', '.join(':' + c for c in columns)})"
+    )
     return execute_many(sql, rows)
 
 
@@ -760,45 +1301,97 @@ def main() -> int:
     match_rows, batting_rows, bowling_rows = [], [], []
     for fixture in fixtures:
         base = {
-            "match_id": fixture["match_id"], "series_id": fixture["series_id"],
+            "match_id": fixture["match_id"],
+            "series_id": fixture["series_id"],
             "match_description": f"{fixture['description']}, {teams[fixture['away']]['name']} "
-                                 f"tour of {teams[fixture['home']]['name']}",
-            "match_format": fixture["format"], "team1_id": fixture["home"],
-            "team2_id": fixture["away"], "venue_id": fixture["venue"]["venue_id"],
-            "match_date": fixture["date"], "data_source": "seed",
+            f"tour of {teams[fixture['home']]['name']}",
+            "match_format": fixture["format"],
+            "team1_id": fixture["home"],
+            "team2_id": fixture["away"],
+            "venue_id": fixture["venue"]["venue_id"],
+            "match_date": fixture["date"],
+            "data_source": "seed",
         }
         if fixture["date"] >= TODAY:
-            match_rows.append({**base, "status": "Upcoming", "toss_winner_id": None,
-                               "toss_decision": None, "winner_id": None,
-                               "victory_margin": None, "victory_type": None})
+            match_rows.append(
+                {
+                    **base,
+                    "status": "Upcoming",
+                    "toss_winner_id": None,
+                    "toss_decision": None,
+                    "winner_id": None,
+                    "victory_margin": None,
+                    "victory_type": None,
+                }
+            )
             continue
         result = simulate_match(fixture, teams, squads)
         for team_xi in result["xi"].values():
             for player in team_xi:
                 player.stats[fixture["format"]]["matches"] += 1
         for number, (bat_team, bowl_team, innings) in enumerate(result["innings"], start=1):
-            record_innings(fixture["match_id"], fixture["format"], number, bat_team, bowl_team,
-                           innings, batting_rows, bowling_rows)
-        match_rows.append({**base, "status": "Completed",
-                           "toss_winner_id": result["toss_winner"],
-                           "toss_decision": result["toss_decision"],
-                           "winner_id": result["winner"], "victory_margin": result["margin"],
-                           "victory_type": result["victory_type"]})
+            record_innings(
+                fixture["match_id"],
+                fixture["format"],
+                number,
+                bat_team,
+                bowl_team,
+                innings,
+                batting_rows,
+                bowling_rows,
+            )
+        match_rows.append(
+            {
+                **base,
+                "status": "Completed",
+                "toss_winner_id": result["toss_winner"],
+                "toss_decision": result["toss_decision"],
+                "winner_id": result["winner"],
+                "victory_margin": result["margin"],
+                "victory_type": result["victory_type"],
+            }
+        )
 
     try:
         existing_teams = set(run_query("SELECT team_id FROM teams")["team_id"].tolist())
-        team_rows = [{"team_id": t["team_id"], "team_name": t["name"], "short_name": t["short"],
-                      "country": t["name"], "team_type": "international", "data_source": "seed"}
-                     for t in teams.values() if t["team_id"] not in existing_teams]
+        team_rows = [
+            {
+                "team_id": t["team_id"],
+                "team_name": t["name"],
+                "short_name": t["short"],
+                "country": t["name"],
+                "team_type": "international",
+                "data_source": "seed",
+            }
+            for t in teams.values()
+            if t["team_id"] not in existing_teams
+        ]
         counts = {
             "teams": insert_rows("teams", team_rows),
-            "venues": insert_rows("venues", [{k: v for k, v in venue.items() if k != "home_team"}
-                                             | {"data_source": "seed"} for venue in venues]),
-            "players": insert_rows("players", [{
-                "player_id": p.player_id, "full_name": p.name, "country": p.country,
-                "team_id": p.team_id, "playing_role": p.role, "batting_style": p.batting_style,
-                "bowling_style": p.bowling_style, "date_of_birth": p.dob, "data_source": "seed",
-            } for p in all_players]),
+            "venues": insert_rows(
+                "venues",
+                [
+                    {k: v for k, v in venue.items() if k != "home_team"} | {"data_source": "seed"}
+                    for venue in venues
+                ],
+            ),
+            "players": insert_rows(
+                "players",
+                [
+                    {
+                        "player_id": p.player_id,
+                        "full_name": p.name,
+                        "country": p.country,
+                        "team_id": p.team_id,
+                        "playing_role": p.role,
+                        "batting_style": p.batting_style,
+                        "bowling_style": p.bowling_style,
+                        "date_of_birth": p.dob,
+                        "data_source": "seed",
+                    }
+                    for p in all_players
+                ],
+            ),
             "series": insert_rows("series", [{**s, "data_source": "seed"} for s in series_rows]),
             "matches": insert_rows("matches", match_rows),
             "batting_scorecard": insert_rows("batting_scorecard", batting_rows),
@@ -813,8 +1406,10 @@ def main() -> int:
     for table, count in counts.items():
         print(f"  {table:<22} {count:>6} rows")
     completed = sum(1 for m in match_rows if m["status"] == "Completed")
-    print(f"\nMatches: {completed} completed, {len(match_rows) - completed} upcoming "
-          f"({HISTORY_START} to {max(m['match_date'] for m in match_rows)})")
+    print(
+        f"\nMatches: {completed} completed, {len(match_rows) - completed} upcoming "
+        f"({HISTORY_START} to {max(m['match_date'] for m in match_rows)})"
+    )
     return 0
 
 

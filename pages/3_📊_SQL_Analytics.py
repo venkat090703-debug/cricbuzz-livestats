@@ -53,8 +53,11 @@ def run_question(question: dict, values: dict) -> None:
     try:
         with st.spinner("Running query..."):
             frame, seconds = timed_query(question["sql"], build_params(question, values))
-        st.session_state[f"result_{question['id']}"] = {"frame": frame, "seconds": seconds,
-                                                         "values": values}
+        st.session_state[f"result_{question['id']}"] = {
+            "frame": frame,
+            "seconds": seconds,
+            "values": values,
+        }
     except DatabaseError as exc:
         st.session_state.pop(f"result_{question['id']}", None)
         show_error(exc, f"Q{question['id']} failed")
@@ -63,8 +66,11 @@ def run_question(question: dict, values: dict) -> None:
 def render_question(question: dict) -> None:
     """Question text, SQL, parameters, run button, results, CSV and chart."""
     st.markdown(f"### Q{question['id']}. {question['title']}")
-    st.markdown(f'<span class="badge badge-level">{LEVEL_ICONS[question["level"]]} '
-                f'{question["level"]}</span>', unsafe_allow_html=True)
+    st.markdown(
+        f'<span class="badge badge-level">{LEVEL_ICONS[question["level"]]} '
+        f"{question['level']}</span>",
+        unsafe_allow_html=True,
+    )
     st.write(question["question"])
     if question.get("note"):
         st.info(question["note"], icon="📝")
@@ -73,9 +79,14 @@ def render_question(question: dict) -> None:
     if question.get("params"):
         cols = st.columns(len(question["params"]) + 2)
         for col, (name, spec) in zip(cols, question["params"].items()):
-            values[name] = col.number_input(spec["label"], min_value=spec["min"],
-                                            max_value=spec["max"], value=spec["default"],
-                                            step=1, key=f"param_{question['id']}_{name}")
+            values[name] = col.number_input(
+                spec["label"],
+                min_value=spec["min"],
+                max_value=spec["max"],
+                value=spec["default"],
+                step=1,
+                key=f"param_{question['id']}_{name}",
+            )
 
     with st.expander("🧾 View SQL", expanded=False):
         st.code(question["sql"].strip(), language="sql")
@@ -114,17 +125,33 @@ def render_run_all() -> None:
         rows = []
         progress = st.progress(0.0, text="Starting...")
         for index, question in enumerate(QUESTIONS, start=1):
-            progress.progress(index / len(QUESTIONS), text=f"Q{question['id']}: {question['title']}")
+            progress.progress(
+                index / len(QUESTIONS), text=f"Q{question['id']}: {question['title']}"
+            )
             try:
                 frame, seconds = timed_query(question["sql"], build_params(question))
                 status = "✅ OK" if len(frame) else "⚠️ No rows"
-                rows.append({"Q": question["id"], "Level": question["level"],
-                             "Question": question["title"], "Rows returned": len(frame),
-                             "Time (ms)": round(seconds * 1000, 1), "Status": status})
+                rows.append(
+                    {
+                        "Q": question["id"],
+                        "Level": question["level"],
+                        "Question": question["title"],
+                        "Rows returned": len(frame),
+                        "Time (ms)": round(seconds * 1000, 1),
+                        "Status": status,
+                    }
+                )
             except DatabaseError as exc:
-                rows.append({"Q": question["id"], "Level": question["level"],
-                             "Question": question["title"], "Rows returned": 0,
-                             "Time (ms)": None, "Status": f"❌ {exc}"})
+                rows.append(
+                    {
+                        "Q": question["id"],
+                        "Level": question["level"],
+                        "Question": question["title"],
+                        "Rows returned": 0,
+                        "Time (ms)": None,
+                        "Status": f"❌ {exc}",
+                    }
+                )
         progress.empty()
         st.session_state["run_all_summary"] = pd.DataFrame(rows)
 
@@ -141,8 +168,10 @@ def render_run_all() -> None:
 
 def render_playground() -> None:
     """Free-form read-only SQL with the database schema for reference."""
-    st.write("Write your own **SELECT** (or **WITH ... SELECT**) query. Anything that could "
-             "change data is blocked, and the query runs in a read-only session.")
+    st.write(
+        "Write your own **SELECT** (or **WITH ... SELECT**) query. Anything that could "
+        "change data is blocked, and the query runs in a read-only session."
+    )
     with st.expander("🗂️ Database schema (tables & columns)"):
         try:
             schema = get_schema()
@@ -169,9 +198,14 @@ def render_playground() -> None:
         except DatabaseError as exc:
             show_error(exc, "Your query failed")
             return
-        st.success(f"{len(frame):,} row(s) in {seconds * 1000:.0f} ms"
-                   + (f" (limited to {MAX_PLAYGROUND_ROWS:,})" if len(frame) >= MAX_PLAYGROUND_ROWS
-                      else ""))
+        st.success(
+            f"{len(frame):,} row(s) in {seconds * 1000:.0f} ms"
+            + (
+                f" (limited to {MAX_PLAYGROUND_ROWS:,})"
+                if len(frame) >= MAX_PLAYGROUND_ROWS
+                else ""
+            )
+        )
         st.dataframe(frame, hide_index=True, width="stretch")
         if not frame.empty:
             download_csv(frame, "playground_results.csv", key="dl_playground")
@@ -179,8 +213,11 @@ def render_playground() -> None:
 
 def main() -> None:
     """Render the SQL Analytics page."""
-    setup_page("SQL Analytics", "📊", "25 SQL questions from beginner to advanced - read the "
-                                      "SQL, run it, chart it")
+    setup_page(
+        "SQL Analytics",
+        "📊",
+        "25 SQL questions from beginner to advanced - read the SQL, run it, chart it",
+    )
     if not require_database():
         return
 

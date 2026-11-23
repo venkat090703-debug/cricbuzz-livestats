@@ -21,8 +21,16 @@ APP_TAGLINE = "Real-time cricket insights & SQL-based analytics"
 # Chart colours. Multi-series charts use a colour-blind-checked categorical
 # palette in a FIXED order (series 1 is always blue, 2 orange, ...).
 # Single-series charts use the app's cricket green.
-CATEGORICAL = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6",
-               "#e34948"]
+CATEGORICAL = [
+    "#2a78d6",
+    "#eb6834",
+    "#1baf7a",
+    "#eda100",
+    "#e87ba4",
+    "#008300",
+    "#6250d6",
+    "#e34948",
+]
 SINGLE_SERIES = "#2E7D32"
 INK_PRIMARY, INK_SECONDARY, INK_MUTED = "#1A2E1A", "#52514e", "#898781"
 GRID, AXIS, SURFACE = "#e1e0d9", "#c3c2b7", "#fcfcfb"
@@ -98,8 +106,10 @@ def setup_page(title: str, icon: str, subtitle: str | None = None) -> None:
     st.set_page_config(page_title=f"{title} | {APP_TITLE}", page_icon=icon, layout="wide")
     st.markdown(_CSS, unsafe_allow_html=True)
     sub = html.escape(subtitle or APP_TAGLINE)
-    st.markdown(f'<div class="app-header"><h1>{icon} {html.escape(title)}</h1><p>{sub}</p></div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="app-header"><h1>{icon} {html.escape(title)}</h1><p>{sub}</p></div>',
+        unsafe_allow_html=True,
+    )
     render_sidebar()
 
 
@@ -133,8 +143,9 @@ def render_sidebar() -> None:
             "• SQL Analytics: database - API rows plus clearly labelled *seed* sample data.",
             icon="ℹ️",
         )
-        if st.button("🔄 Refresh data", width="stretch",
-                     help="Clear cached API/database results and reload"):
+        if st.button(
+            "🔄 Refresh data", width="stretch", help="Clear cached API/database results and reload"
+        ):
             api_client.clear_streamlit_cache()
             st.toast("Caches cleared - reloading data")
             st.rerun()
@@ -169,8 +180,11 @@ def show_source_note(data) -> None:
     """If an API response came from the disk cache, say so (and why)."""
     if isinstance(data, dict) and data.get("_source") == "cache":
         reason = data.get("_error", "")
-        st.info(f"Showing cached API data saved at {data.get('_cached_at', 'an earlier time')}. "
-                f"{reason}", icon="📦")
+        st.info(
+            f"Showing cached API data saved at {data.get('_cached_at', 'an earlier time')}. "
+            f"{reason}",
+            icon="📦",
+        )
 
 
 def safe_query(func, *args, context: str = "", default=None, **kwargs):
@@ -204,14 +218,14 @@ def match_card(match: dict, status: str) -> None:
     venue = ", ".join(x for x in (match.get("venue"), match.get("city")) if x) or "Venue TBC"
     st.markdown(
         f"""<div class="match-card">
-  <div class="series">{esc(str(match.get('series_name') or ''))}</div>
-  <div>{status_badge(status)} {format_badge(match.get('format') or match.get('raw_format'))}
-       <b>{esc(str(match.get('match_desc') or ''))}</b></div>
-  <div class="teams"><span>{esc(str(match.get('team1', '')))}</span>
-       <span class="score">{esc(match.get('team1_score') or '')}</span></div>
-  <div class="teams"><span>{esc(str(match.get('team2', '')))}</span>
-       <span class="score">{esc(match.get('team2_score') or '')}</span></div>
-  <div class="status">{esc(str(match.get('status') or ''))}</div>
+  <div class="series">{esc(str(match.get("series_name") or ""))}</div>
+  <div>{status_badge(status)} {format_badge(match.get("format") or match.get("raw_format"))}
+       <b>{esc(str(match.get("match_desc") or ""))}</b></div>
+  <div class="teams"><span>{esc(str(match.get("team1", "")))}</span>
+       <span class="score">{esc(match.get("team1_score") or "")}</span></div>
+  <div class="teams"><span>{esc(str(match.get("team2", "")))}</span>
+       <span class="score">{esc(match.get("team2_score") or "")}</span></div>
+  <div class="status">{esc(str(match.get("status") or ""))}</div>
   <div class="meta">📍 {esc(venue)} &nbsp;•&nbsp; 🗓️ {esc(when)}</div>
 </div>""",
         unsafe_allow_html=True,
@@ -224,32 +238,65 @@ def match_card(match: dict, status: str) -> None:
 def style_figure(fig: go.Figure, height: int = 420, title: str | None = None) -> go.Figure:
     """Apply the shared chart look: light surface, recessive grid, readable ink."""
     fig.update_layout(
-        title=title, height=height, template="plotly_white",
-        paper_bgcolor=SURFACE, plot_bgcolor=SURFACE,
+        title=title,
+        height=height,
+        template="plotly_white",
+        paper_bgcolor=SURFACE,
+        plot_bgcolor=SURFACE,
         font={"family": "system-ui, -apple-system, Segoe UI, sans-serif", "color": INK_PRIMARY},
         margin={"l": 10, "r": 10, "t": 50 if title else 20, "b": 10},
         legend={"orientation": "h", "yanchor": "bottom", "y": 1.02, "x": 0, "title": None},
-        bargap=0.25, barcornerradius=4, hoverlabel={"bgcolor": "#ffffff"},
+        bargap=0.25,
+        barcornerradius=4,
+        hoverlabel={"bgcolor": "#ffffff"},
     )
-    fig.update_xaxes(gridcolor=GRID, linecolor=AXIS, tickfont={"color": INK_SECONDARY},
-                     title_font={"color": INK_SECONDARY})
-    fig.update_yaxes(gridcolor=GRID, linecolor=AXIS, tickfont={"color": INK_SECONDARY},
-                     title_font={"color": INK_SECONDARY})
+    fig.update_xaxes(
+        gridcolor=GRID,
+        linecolor=AXIS,
+        tickfont={"color": INK_SECONDARY},
+        title_font={"color": INK_SECONDARY},
+    )
+    fig.update_yaxes(
+        gridcolor=GRID,
+        linecolor=AXIS,
+        tickfont={"color": INK_SECONDARY},
+        title_font={"color": INK_SECONDARY},
+    )
     fig.update_traces(marker_line_color=SURFACE, marker_line_width=1, selector={"type": "bar"})
     return fig
 
 
-def bar_chart(frame: pd.DataFrame, x: str, y, horizontal: bool = False, color: str | None = None,
-              title: str | None = None, height: int = 420) -> go.Figure:
+def bar_chart(
+    frame: pd.DataFrame,
+    x: str,
+    y,
+    horizontal: bool = False,
+    color: str | None = None,
+    title: str | None = None,
+    height: int = 420,
+) -> go.Figure:
     """Build a styled bar chart. ``horizontal=True`` puts categories on the y axis."""
     if horizontal:
-        fig = px.bar(frame, x=x, y=y, orientation="h", color=color, text_auto=False,
-                     color_discrete_sequence=CATEGORICAL if color else [SINGLE_SERIES])
+        fig = px.bar(
+            frame,
+            x=x,
+            y=y,
+            orientation="h",
+            color=color,
+            text_auto=False,
+            color_discrete_sequence=CATEGORICAL if color else [SINGLE_SERIES],
+        )
         fig.update_yaxes(categoryorder="total ascending", title=None)
     else:
         multi = color is not None or isinstance(y, list)
-        fig = px.bar(frame, x=x, y=y, color=color, barmode="group",
-                     color_discrete_sequence=CATEGORICAL if multi else [SINGLE_SERIES])
+        fig = px.bar(
+            frame,
+            x=x,
+            y=y,
+            color=color,
+            barmode="group",
+            color_discrete_sequence=CATEGORICAL if multi else [SINGLE_SERIES],
+        )
         fig.update_xaxes(title=None)
     return style_figure(fig, height, title)
 
@@ -275,17 +322,23 @@ def chart_from_config(frame: pd.DataFrame, config: dict | None) -> go.Figure | N
         fig.update_traces(textinfo="label+percent", marker_line_color=SURFACE, marker_line_width=2)
         return style_figure(fig)
     if kind == "scatter":
-        fig = px.scatter(data, x=x, y=y, color=color,
-                         hover_data=[c for c in data.columns[:2]],
-                         color_discrete_sequence=CATEGORICAL if color else [SINGLE_SERIES])
+        fig = px.scatter(
+            data,
+            x=x,
+            y=y,
+            color=color,
+            hover_data=[c for c in data.columns[:2]],
+            color_discrete_sequence=CATEGORICAL if color else [SINGLE_SERIES],
+        )
         fig.update_traces(marker={"size": 10, "line": {"color": SURFACE, "width": 2}})
         return style_figure(fig)
     if kind == "line":
         if color and config.get("max_series"):
             keep = data[color].drop_duplicates().head(config["max_series"])
             data = data[data[color].isin(keep)]
-        fig = px.line(data, x=x, y=y, color=color, markers=True,
-                      color_discrete_sequence=CATEGORICAL)
+        fig = px.line(
+            data, x=x, y=y, color=color, markers=True, color_discrete_sequence=CATEGORICAL
+        )
         fig.update_traces(line={"width": 2}, marker={"size": 8})
         return style_figure(fig)
     return None
@@ -299,5 +352,10 @@ def show_chart(fig: go.Figure | None, key: str | None = None) -> None:
 
 def download_csv(frame: pd.DataFrame, file_name: str, key: str | None = None) -> None:
     """Show a 'Download CSV' button for a DataFrame."""
-    st.download_button("⬇️ Download CSV", frame.to_csv(index=False).encode("utf-8"),
-                       file_name=file_name, mime="text/csv", key=key)
+    st.download_button(
+        "⬇️ Download CSV",
+        frame.to_csv(index=False).encode("utf-8"),
+        file_name=file_name,
+        mime="text/csv",
+        key=key,
+    )

@@ -36,8 +36,10 @@ def run_all(show_rows: int = 0) -> int:
         except DatabaseError as exc:
             frame, rows, seconds, status = pd.DataFrame(), 0, 0.0, f"ERROR: {exc}"
             failures += 1
-        print(f"{question['id']:>3}  {question['level']:<12} {question['title'][:40]:<40} "
-              f"{rows:>6} {seconds * 1000:>6.0f}ms  {status}")
+        print(
+            f"{question['id']:>3}  {question['level']:<12} {question['title'][:40]:<40} "
+            f"{rows:>6} {seconds * 1000:>6.0f}ms  {status}"
+        )
         if show_rows and rows:
             with pd.option_context("display.width", 160, "display.max_columns", 12):
                 print(frame.head(show_rows).to_string(index=False), "\n")

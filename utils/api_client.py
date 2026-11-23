@@ -33,11 +33,11 @@ from utils.config import API_CACHE_DIR, get_api_key, running_in_streamlit
 # ---------------------------------------------------------------------------
 RAPIDAPI_HOST = "cricbuzz-cricket.p.rapidapi.com"
 BASE_URL = f"https://{RAPIDAPI_HOST}"
-REQUEST_TIMEOUT = 10          # seconds
-MAX_RETRIES = 3               # attempts per request
-BACKOFF_SECONDS = 1.5         # first wait; doubles after every failed attempt
-LIVE_TTL = 60                 # st.cache_data ttl for live / recent / upcoming
-STATS_TTL = 3600              # st.cache_data ttl for stats / players / series
+REQUEST_TIMEOUT = 10  # seconds
+MAX_RETRIES = 3  # attempts per request
+BACKOFF_SECONDS = 1.5  # first wait; doubles after every failed attempt
+LIVE_TTL = 60  # st.cache_data ttl for live / recent / upcoming
+STATS_TTL = 3600  # st.cache_data ttl for stats / players / series
 
 # Our format names -> values used by the API.
 RANKING_FORMATS = {"Test": "test", "ODI": "odi", "T20I": "t20"}
@@ -150,8 +150,7 @@ def _request(path: str, params: dict | None) -> dict:
     api_key = get_api_key()
     if not api_key:
         raise APIKeyError(
-            "No RapidAPI key configured. Add RAPIDAPI_KEY to your .env file "
-            "(see .env.example)."
+            "No RapidAPI key configured. Add RAPIDAPI_KEY to your .env file (see .env.example)."
         )
 
     headers = {"x-rapidapi-key": api_key, "x-rapidapi-host": RAPIDAPI_HOST}

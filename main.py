@@ -10,10 +10,12 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 import streamlit as st  # noqa: E402
 
+from utils.config import get_setting  # noqa: E402
 from utils.db_connection import run_query  # noqa: E402
 from utils.ui import PAGES, safe_query, setup_page  # noqa: E402
 
-GITHUB_URL = "https://github.com/your-username/cricbuzz_livestats"  # replace after pushing
+# Optional: set GITHUB_REPO_URL in .env after pushing the project to GitHub.
+GITHUB_URL = get_setting("GITHUB_REPO_URL")
 
 FOLDER_TREE = """cricbuzz_livestats/
 ├── main.py                    # Home page (streamlit run main.py)
@@ -32,21 +34,31 @@ FOLDER_TREE = """cricbuzz_livestats/
 └── README.md"""
 
 USE_CASES = [
-    ("📺 Sports media & broadcasting",
-     "Live scorecards and instant player/team statistics for commentary, graphics and "
-     "real-time audience engagement."),
-    ("🎮 Fantasy cricket platforms",
-     "Recent form (last 5 / 10 innings), consistency and venue records help users pick "
-     "their fantasy XI."),
-    ("📈 Cricket analytics firms",
-     "Head-to-head records, toss impact, partnerships and quarterly career trajectories "
-     "power deeper performance analysis."),
-    ("🎓 Education & training",
-     "25 graded SQL questions (beginner to advanced) on a realistic relational schema - a "
-     "hands-on way to practise JOINs, CTEs and window functions."),
-    ("🎲 Sports betting & prediction",
-     "Home/away splits, close-match performance and form indicators feed probability models "
-     "and pre-match insights."),
+    (
+        "📺 Sports media & broadcasting",
+        "Live scorecards and instant player/team statistics for commentary, graphics and "
+        "real-time audience engagement.",
+    ),
+    (
+        "🎮 Fantasy cricket platforms",
+        "Recent form (last 5 / 10 innings), consistency and venue records help users pick "
+        "their fantasy XI.",
+    ),
+    (
+        "📈 Cricket analytics firms",
+        "Head-to-head records, toss impact, partnerships and quarterly career trajectories "
+        "power deeper performance analysis.",
+    ),
+    (
+        "🎓 Education & training",
+        "25 graded SQL questions (beginner to advanced) on a realistic relational schema - a "
+        "hands-on way to practise JOINs, CTEs and window functions.",
+    ),
+    (
+        "🎲 Sports betting & prediction",
+        "Home/away splits, close-match performance and form indicators feed probability models "
+        "and pre-match insights.",
+    ),
 ]
 
 
@@ -61,30 +73,48 @@ def kpi_row() -> None:
     """
     counts = safe_query(run_query, sql, context="Could not load database totals")
     if counts is None or counts.empty:
-        st.info("Run `python scripts/init_db.py` and `python database/seed_data.py` to fill "
-                "the database.")
+        st.info(
+            "Run `python scripts/init_db.py` and `python database/seed_data.py` to fill "
+            "the database."
+        )
         return
     row = counts.iloc[0]
     columns = st.columns(5)
-    labels = [("👤 Players", "players"), ("🏟️ Matches", "matches"), ("🏳️ Teams", "teams"),
-              ("📍 Venues", "venues"), ("🏆 Series", "series")]
+    labels = [
+        ("👤 Players", "players"),
+        ("🏟️ Matches", "matches"),
+        ("🏳️ Teams", "teams"),
+        ("📍 Venues", "venues"),
+        ("🏆 Series", "series"),
+    ]
     for column, (label, key) in zip(columns, labels):
         column.metric(label, f"{int(row[key]):,}")
 
-    sources = safe_query(run_query, """
+    sources = safe_query(
+        run_query,
+        """
         SELECT data_source, COUNT(*) AS n FROM matches GROUP BY data_source
-    """, context="Could not load data sources", default=None)
+    """,
+        context="Could not load data sources",
+        default=None,
+    )
     if sources is not None and not sources.empty:
         parts = [f"**{int(r.n):,}** {r.data_source}" for r in sources.itertuples()]
-        st.caption("Matches by source: " + " · ".join(parts) +
-                   " (seed = generated sample data for SQL practice)")
+        st.caption(
+            "Matches by source: "
+            + " · ".join(parts)
+            + " (seed = generated sample data for SQL practice)"
+        )
 
 
 def main() -> None:
     """Render the Home page."""
-    setup_page("Cricbuzz LiveStats", "🏏",
-               "Live cricket data from the Cricbuzz API + a SQL database with 25 analytics "
-               "questions, interactive charts and full CRUD.")
+    setup_page(
+        "Cricbuzz LiveStats",
+        "🏏",
+        "Live cricket data from the Cricbuzz API + a SQL database with 25 analytics "
+        "questions, interactive charts and full CRUD.",
+    )
     kpi_row()
 
     st.subheader("🧭 Explore")
@@ -124,9 +154,15 @@ def main() -> None:
 
     with right:
         st.subheader("🧰 Tools used")
-        tools = ["🐍 Python", "🗄️ SQL (SQLite / MySQL / PostgreSQL)", "📺 Streamlit",
-                 "🌐 REST API (Cricbuzz on RapidAPI)", "🐼 pandas", "📈 Plotly",
-                 "🧱 SQLAlchemy"]
+        tools = [
+            "🐍 Python",
+            "🗄️ SQL (SQLite / MySQL / PostgreSQL)",
+            "📺 Streamlit",
+            "🌐 REST API (Cricbuzz on RapidAPI)",
+            "🐼 pandas",
+            "📈 Plotly",
+            "🧱 SQLAlchemy",
+        ]
         st.markdown("\n".join(f"- {tool}" for tool in tools))
 
         st.subheader("🗂️ Folder structure")
@@ -143,7 +179,10 @@ def main() -> None:
             "streamlit run main.py",
             language="bash",
         )
-        st.markdown(f"📘 Full instructions are in **README.md** · [GitHub repository]({GITHUB_URL})")
+        repo_link = f" · [GitHub repository]({GITHUB_URL})" if GITHUB_URL else ""
+        st.markdown(f"📘 Full instructions are in **README.md**{repo_link}")
+        if not GITHUB_URL:
+            st.caption("Tip: set `GITHUB_REPO_URL` in `.env` to show a link to your repository.")
 
 
 main()

@@ -53,16 +53,25 @@ CAREER_SELECT = """
 """
 DB_FALLBACK = {
     "mostRuns": (CAREER_SELECT + " ORDER BY c.runs DESC LIMIT 25", "Runs"),
-    "highestScore": (CAREER_SELECT + " AND c.highest_score IS NOT NULL "
-                     "ORDER BY c.highest_score DESC LIMIT 25", "HS"),
-    "highestAvg": (CAREER_SELECT + " AND c.innings >= 10 AND c.batting_average IS NOT NULL "
-                   "ORDER BY c.batting_average DESC LIMIT 25", "Avg"),
+    "highestScore": (
+        CAREER_SELECT + " AND c.highest_score IS NOT NULL ORDER BY c.highest_score DESC LIMIT 25",
+        "HS",
+    ),
+    "highestAvg": (
+        CAREER_SELECT + " AND c.innings >= 10 AND c.batting_average IS NOT NULL "
+        "ORDER BY c.batting_average DESC LIMIT 25",
+        "Avg",
+    ),
     "mostHundreds": (CAREER_SELECT + " ORDER BY c.hundreds DESC, c.runs DESC LIMIT 25", "100s"),
     "mostSixes": (CAREER_SELECT + " ORDER BY c.sixes DESC LIMIT 25", "6s"),
     "mostWickets": (CAREER_SELECT + " ORDER BY c.wickets DESC LIMIT 25", "Wkts"),
-    "lowestEcon": (CAREER_SELECT + " AND c.wickets >= 20 AND c.economy IS NOT NULL "
-                   "ORDER BY c.economy ASC LIMIT 25", "Eco"),
-    "bestBowlingInnings": ("""
+    "lowestEcon": (
+        CAREER_SELECT + " AND c.wickets >= 20 AND c.economy IS NOT NULL "
+        "ORDER BY c.economy ASC LIMIT 25",
+        "Eco",
+    ),
+    "bestBowlingInnings": (
+        """
         SELECT p.full_name AS Player, p.country AS Country, bs.wickets AS Wkts,
                bs.runs_conceded AS Runs, bs.overs AS Overs, m.match_description AS "Match",
                m.match_date AS "Date", bs.data_source AS Source
@@ -72,7 +81,9 @@ DB_FALLBACK = {
         WHERE m.match_format = :fmt
         ORDER BY bs.wickets DESC, bs.runs_conceded ASC
         LIMIT 25
-    """, "Wkts"),
+    """,
+        "Wkts",
+    ),
 }
 
 
@@ -124,8 +135,10 @@ def render_stat(stat_label: str, stat_key: str, fmt: str, key: str) -> None:
         st.warning("No data available for this statistic.")
         return
     if source == "Database":
-        st.caption("🗄️ **Showing database data** (API unavailable). Rows marked `seed` are "
-                   "generated sample data.")
+        st.caption(
+            "🗄️ **Showing database data** (API unavailable). Rows marked `seed` are "
+            "generated sample data."
+        )
     else:
         st.caption("🌐 Source: Cricbuzz Cricket API (RapidAPI)")
 
@@ -140,8 +153,14 @@ def render_stat(stat_label: str, stat_key: str, fmt: str, key: str) -> None:
             chart_data[value_col] = pd.to_numeric(chart_data[value_col], errors="coerce")
             chart_data = chart_data.dropna().head(10)
             ascending = stat_key == "lowestEcon"
-            fig = bar_chart(chart_data, x=value_col, y=name_col, horizontal=True,
-                            title=f"Top 10 - {stat_label} ({fmt})", height=420)
+            fig = bar_chart(
+                chart_data,
+                x=value_col,
+                y=name_col,
+                horizontal=True,
+                title=f"Top 10 - {stat_label} ({fmt})",
+                height=420,
+            )
             if ascending:
                 fig.update_yaxes(categoryorder="total descending")
             show_chart(fig, key=f"chart_{key}")
@@ -155,8 +174,12 @@ def render_leaderboards(stats: dict, fmt: str, prefix: str) -> None:
 
 def render_rankings(fmt: str) -> None:
     """ICC rankings from the API; database-based performance ranking as fallback."""
-    labels = {"Batting": "batsmen", "Bowling": "bowlers", "All-rounders": "allrounders",
-              "Teams": "teams"}
+    labels = {
+        "Batting": "batsmen",
+        "Bowling": "bowlers",
+        "All-rounders": "allrounders",
+        "Teams": "teams",
+    }
     choice = st.radio("Ranking", list(labels), horizontal=True, key="rank_cat")
     try:
         with st.spinner("Loading ICC rankings..."):
@@ -173,13 +196,23 @@ def render_rankings(fmt: str) -> None:
             download_csv(table, f"icc_{labels[choice]}_{fmt}.csv", key="dl_rank")
         with right:
             if "Rating" in table.columns:
-                show_chart(bar_chart(table.head(10), x="Rating", y="Name", horizontal=True,
-                                     title=f"Top 10 by rating ({fmt})", height=420),
-                           key="rank_chart")
+                show_chart(
+                    bar_chart(
+                        table.head(10),
+                        x="Rating",
+                        y="Name",
+                        horizontal=True,
+                        title=f"Top 10 by rating ({fmt})",
+                        height=420,
+                    ),
+                    key="rank_chart",
+                )
     except api.CricbuzzAPIError as exc:
         show_error(exc, "ICC rankings unavailable")
-        st.caption("🗄️ **Showing database data** instead: the weighted performance ranking "
-                   "from SQL question 21 (not official ICC rankings).")
+        st.caption(
+            "🗄️ **Showing database data** instead: the weighted performance ranking "
+            "from SQL question 21 (not official ICC rankings)."
+        )
         try:
             frame = run_query(get_question(21)["sql"])
             frame = frame[frame["format"] == fmt]
@@ -200,10 +233,14 @@ def profile_card(profile: dict) -> None:
         ("Born", dob.strftime("%d %b %Y") if hasattr(dob, "strftime") else dob),
         ("Teams", profile.get("teams")),
     ]
-    items = "".join(f"<tr><td><b>{esc(k)}</b></td><td>{esc(str(v))}</td></tr>"
-                    for k, v in rows if v)
-    st.markdown(f'<div class="profile-card"><h3>👤 {esc(profile.get("full_name", ""))}</h3>'
-                f"<table>{items}</table></div>", unsafe_allow_html=True)
+    items = "".join(
+        f"<tr><td><b>{esc(k)}</b></td><td>{esc(str(v))}</td></tr>" for k, v in rows if v
+    )
+    st.markdown(
+        f'<div class="profile-card"><h3>👤 {esc(profile.get("full_name", ""))}</h3>'
+        f"<table>{items}</table></div>",
+        unsafe_allow_html=True,
+    )
 
 
 def runs_by_format_chart(batting: pd.DataFrame) -> None:
@@ -214,8 +251,10 @@ def runs_by_format_chart(batting: pd.DataFrame) -> None:
     frame = pd.DataFrame({"Format": runs.index, "Runs": [etl.to_int(v) for v in runs.values]})
     frame = frame[frame["Format"].isin(["Test", "ODI", "T20I", "IPL"])]
     if frame["Runs"].sum() > 0:
-        show_chart(bar_chart(frame, x="Format", y="Runs", title="Career runs by format",
-                             height=340), key="runs_by_format")
+        show_chart(
+            bar_chart(frame, x="Format", y="Runs", title="Career runs by format", height=340),
+            key="runs_by_format",
+        )
 
 
 def render_api_player(player_id: int) -> None:
@@ -244,13 +283,17 @@ def render_api_player(player_id: int) -> None:
 
 def render_db_player(player_id: int) -> None:
     """Profile + career rows for a player from the database."""
-    profile = run_query("""
+    profile = run_query(
+        """
         SELECT p.full_name, p.country, p.playing_role, p.batting_style, p.bowling_style,
                p.date_of_birth, t.team_name AS teams, p.data_source
         FROM players p LEFT JOIN teams t ON t.team_id = p.team_id
         WHERE p.player_id = :pid
-    """, {"pid": player_id})
-    career = run_query("""
+    """,
+        {"pid": player_id},
+    )
+    career = run_query(
+        """
         SELECT format AS Format, matches AS M, innings AS Inns, runs AS Runs,
                highest_score AS HS, batting_average AS Avg, strike_rate AS SR,
                hundreds AS "100s", fifties AS "50s", wickets AS Wkts,
@@ -258,7 +301,9 @@ def render_db_player(player_id: int) -> None:
                catches AS Ct, stumpings AS St
         FROM player_career_stats WHERE player_id = :pid
         ORDER BY CASE format WHEN 'Test' THEN 1 WHEN 'ODI' THEN 2 ELSE 3 END
-    """, {"pid": player_id})
+    """,
+        {"pid": player_id},
+    )
     if profile.empty:
         st.warning("Player not found.")
         return
@@ -269,8 +314,10 @@ def render_db_player(player_id: int) -> None:
         st.caption(f"Source: database (`{record['data_source']}`)")
     with right:
         if not career.empty:
-            show_chart(bar_chart(career, x="Format", y="Runs", title="Career runs by format",
-                                 height=340), key="db_runs_by_format")
+            show_chart(
+                bar_chart(career, x="Format", y="Runs", title="Career runs by format", height=340),
+                key="db_runs_by_format",
+            )
     st.markdown("**📊 Career statistics**")
     st.dataframe(career, hide_index=True, width="stretch")
 
@@ -300,23 +347,28 @@ def render_search() -> None:
     if not results:
         from_api = False
         try:
-            frame = run_query("""
+            frame = run_query(
+                """
                 SELECT player_id AS id, full_name AS name, country AS team, data_source
                 FROM players WHERE LOWER(full_name) LIKE :pattern
                 ORDER BY full_name LIMIT 50
-            """, {"pattern": f"%{query.lower()}%"})
+            """,
+                {"pattern": f"%{query.lower()}%"},
+            )
             results = frame.to_dict("records")
             if results:
-                st.caption("🗄️ **Showing database data** - search results from the local "
-                           "database.")
+                st.caption("🗄️ **Showing database data** - search results from the local database.")
         except DatabaseError as exc:
             show_error(exc)
     if not results:
         st.info(f"No players found for '{query}'.")
         return
 
-    options = {f"{r['name']} ({r.get('team') or 'Unknown'})"
-               + (f" - {r['data_source']}" if not from_api else ""): r["id"] for r in results}
+    options = {
+        f"{r['name']} ({r.get('team') or 'Unknown'})"
+        + (f" - {r['data_source']}" if not from_api else ""): r["id"]
+        for r in results
+    }
     choice = st.selectbox(f"{len(results)} player(s) found", list(options), key="player_pick")
     if from_api:
         render_api_player(options[choice])
@@ -326,8 +378,9 @@ def render_search() -> None:
 
 def main() -> None:
     """Render the Top Player Stats page."""
-    setup_page("Top Player Stats", "🏆", "Batting and bowling leaders, ICC rankings and player "
-                                         "profiles")
+    setup_page(
+        "Top Player Stats", "🏆", "Batting and bowling leaders, ICC rankings and player profiles"
+    )
     fmt = st.radio("Format", ["Test", "ODI", "T20I"], index=1, horizontal=True, key="stats_fmt")
     tabs = st.tabs(["🏏 Batting", "🎯 Bowling", "📈 Rankings", "🔎 Player Search"])
     sections = [

@@ -79,8 +79,12 @@ class Loader:
         if venue_id not in self.known_venues:
             venue = etl.parse_venue(self.call(api.get_venue, venue_id) or {})
             if not venue.get("venue_name"):
-                venue = {"venue_name": fallback.get("venue"), "city": fallback.get("city"),
-                         "country": fallback.get("country"), "capacity": fallback.get("capacity")}
+                venue = {
+                    "venue_name": fallback.get("venue"),
+                    "city": fallback.get("city"),
+                    "country": fallback.get("country"),
+                    "capacity": fallback.get("capacity"),
+                }
             etl.save_venue(venue_id, venue, self.summary)
             self.known_venues.add(venue_id)
         return venue_id
@@ -93,10 +97,15 @@ class Loader:
         """
         print(f"[2/5] Recent matches (limit {limit}) ...")
         recent = etl.parse_match_list(self.call(api.get_recent_matches) or {})
-        international = [m for m in recent
-                         if str(m["category"]).lower().startswith("international") and m["format"]]
-        print(f"      {len(recent)} recent matches, {len(international)} international with a "
-              f"supported format")
+        international = [
+            m
+            for m in recent
+            if str(m["category"]).lower().startswith("international") and m["format"]
+        ]
+        print(
+            f"      {len(recent)} recent matches, {len(international)} international with a "
+            f"supported format"
+        )
         teams_seen: set[int] = set()
 
         print("[3/5] Match info + scorecards ...")
@@ -105,16 +114,24 @@ class Loader:
             merged = {**match, **{k: v for k, v in info.items() if v not in (None, "")}}
             merged["format"] = match["format"]
 
-            etl.save_team(merged["team1_id"], merged["team1"], merged.get("team1_short"), self.summary)
-            etl.save_team(merged["team2_id"], merged["team2"], merged.get("team2_short"), self.summary)
+            etl.save_team(
+                merged["team1_id"], merged["team1"], merged.get("team1_short"), self.summary
+            )
+            etl.save_team(
+                merged["team2_id"], merged["team2"], merged.get("team2_short"), self.summary
+            )
             teams_seen.update(t for t in (merged["team1_id"], merged["team2_id"]) if t)
             self.team_names[merged["team1_id"]] = merged["team1"]
             self.team_names[merged["team2_id"]] = merged["team2"]
 
             if merged.get("series_id") and merged["series_id"] not in self.known_series:
-                etl.save_series({"series_id": merged["series_id"],
-                                 "series_name": merged.get("series_name") or "Unknown series"},
-                                self.summary)
+                etl.save_series(
+                    {
+                        "series_id": merged["series_id"],
+                        "series_name": merged.get("series_name") or "Unknown series",
+                    },
+                    self.summary,
+                )
                 self.known_series.add(merged["series_id"])
             merged["series_id_db"] = merged.get("series_id")
             merged["venue_id_db"] = self.load_venue(merged.get("venue_id"), merged)
@@ -124,8 +141,10 @@ class Loader:
                 continue
             scorecard = etl.parse_scorecard(self.call(api.get_scorecard, match["match_id"]) or {})
             etl.save_scorecard(merged, scorecard, self.summary)
-            print(f"      - {merged['team1']} vs {merged['team2']} ({merged['format']}): "
-                  f"{len(scorecard)} innings")
+            print(
+                f"      - {merged['team1']} vs {merged['team2']} ({merged['format']}): "
+                f"{len(scorecard)} innings"
+            )
         return teams_seen
 
     def load_squads(self, team_ids: set[int]) -> list[int]:
@@ -156,12 +175,21 @@ class Loader:
 def parse_args() -> argparse.Namespace:
     """Read command-line options."""
     parser = argparse.ArgumentParser(description="Load Cricbuzz RapidAPI data into the database.")
-    parser.add_argument("--limit", type=int, default=10,
-                        help="maximum number of recent matches to load (default 10)")
-    parser.add_argument("--players", type=int, default=20,
-                        help="maximum number of player profiles/career stats to load (default 20)")
-    parser.add_argument("--sleep", type=float, default=0.6,
-                        help="seconds to wait after each API call (default 0.6)")
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=10,
+        help="maximum number of recent matches to load (default 10)",
+    )
+    parser.add_argument(
+        "--players",
+        type=int,
+        default=20,
+        help="maximum number of player profiles/career stats to load (default 20)",
+    )
+    parser.add_argument(
+        "--sleep", type=float, default=0.6, help="seconds to wait after each API call (default 0.6)"
+    )
     parser.add_argument("--skip-series", action="store_true", help="do not load the series list")
     return parser.parse_args()
 

@@ -49,7 +49,7 @@ QUESTIONS: list[dict] = [
         "level": "Beginner",
         "title": "Find all Indian players",
         "question": "Find all players who represent India. Display their full name, playing "
-                    "role, batting style, and bowling style.",
+        "role, batting style, and bowling style.",
         "sql": """
 -- Simple filter on the players table; ORDER BY makes the list easy to scan.
 SELECT full_name,
@@ -67,8 +67,8 @@ ORDER BY playing_role, full_name;
         "level": "Beginner",
         "title": "Matches in the last N days",
         "question": "Show all cricket matches played in the last few days (default 30). Include "
-                    "the match description, both team names, venue name with city, and the "
-                    "match date. Sort by most recent matches first.",
+        "the match description, both team names, venue name with city, and the "
+        "match date. Sort by most recent matches first.",
         "sql": """
 -- Teams and venue live in other tables, so we join them by id.
 -- The since_date / today parameters are computed in Python (portable across
@@ -87,8 +87,9 @@ WHERE m.match_date >= :since_date
   AND m.match_date <= :today
 ORDER BY m.match_date DESC, m.match_id DESC;
 """,
-        "params": {"days": {"label": "Look-back window (days)", "default": 30, "min": 1,
-                            "max": 3650}},
+        "params": {
+            "days": {"label": "Look-back window (days)", "default": 30, "min": 1, "max": 3650}
+        },
         "chart": None,
     },
     {
@@ -96,8 +97,8 @@ ORDER BY m.match_date DESC, m.match_id DESC;
         "level": "Beginner",
         "title": "Top 10 ODI run scorers",
         "question": "List the top 10 highest run scorers in ODI cricket. Show player name, total "
-                    "runs scored, batting average, and number of centuries. Display the highest "
-                    "run scorer first.",
+        "runs scored, batting average, and number of centuries. Display the highest "
+        "run scorer first.",
         "sql": """
 -- Career totals per format are stored in player_career_stats.
 SELECT p.full_name,
@@ -117,8 +118,8 @@ LIMIT 10;
         "level": "Beginner",
         "title": "Venues with capacity > 25,000",
         "question": "Display all cricket venues that have a seating capacity of more than 25,000 "
-                    "spectators. Show venue name, city, country, and capacity. Order by largest "
-                    "capacity first (top 10).",
+        "spectators. Show venue name, city, country, and capacity. Order by largest "
+        "capacity first (top 10).",
         "sql": """
 -- Plain filter + sort + LIMIT on the venues table.
 SELECT venue_name, city, country, capacity
@@ -134,7 +135,7 @@ LIMIT 10;
         "level": "Beginner",
         "title": "Matches won by each team",
         "question": "Calculate how many matches each team has won. Show team name and total "
-                    "number of wins. Display teams with most wins first.",
+        "number of wins. Display teams with most wins first.",
         "sql": """
 -- Each completed match has one winner_id; count matches per winner.
 -- Ties, draws and no-results have winner_id = NULL and are not counted.
@@ -153,7 +154,7 @@ ORDER BY total_wins DESC;
         "level": "Beginner",
         "title": "Players per playing role",
         "question": "Count how many players belong to each playing role (Batsman, Bowler, "
-                    "All-rounder, Wicket-keeper).",
+        "All-rounder, Wicket-keeper).",
         "sql": """
 -- GROUP BY role; COALESCE puts players with no recorded role into 'Unknown'.
 SELECT COALESCE(playing_role, 'Unknown') AS playing_role,
@@ -169,7 +170,7 @@ ORDER BY player_count DESC;
         "level": "Beginner",
         "title": "Highest score in each format",
         "question": "Find the highest individual batting score achieved in each cricket format "
-                    "(Test, ODI, T20I).",
+        "(Test, ODI, T20I).",
         "sql": """
 -- MAX() per format from the career table, plus who scored it.
 -- The subquery finds each format's maximum; the outer query returns the player(s).
@@ -190,7 +191,7 @@ ORDER BY CASE c.format WHEN 'Test' THEN 1 WHEN 'ODI' THEN 2 ELSE 3 END;
         "level": "Beginner",
         "title": "Series that started in 2024",
         "question": "Show all cricket series that started in the year 2024. Include series name, "
-                    "host country, match type, start date, and total number of matches planned.",
+        "host country, match type, start date, and total number of matches planned.",
         "sql": """
 -- A date range is portable (works on every database) and can use the index.
 SELECT series_name,
@@ -213,8 +214,8 @@ ORDER BY start_date;
         "level": "Intermediate",
         "title": "All-rounders: 1000+ runs & 50+ wickets",
         "question": "Find all-rounder players who have scored more than 1000 runs AND taken more "
-                    "than 50 wickets in their career. Display player name, total runs, total "
-                    "wickets, and the cricket format.",
+        "than 50 wickets in their career. Display player name, total runs, total "
+        "wickets, and the cricket format.",
         "sql": """
 -- Join players to their per-format career rows and apply both thresholds.
 SELECT p.full_name,
@@ -235,8 +236,8 @@ ORDER BY c.runs + c.wickets * 20 DESC;
         "level": "Intermediate",
         "title": "Last 20 completed matches",
         "question": "Get details of the last 20 completed matches. Show match description, both "
-                    "team names, winning team, victory margin, victory type, and venue name. "
-                    "Display most recent matches first.",
+        "team names, winning team, victory margin, victory type, and venue name. "
+        "Display most recent matches first.",
         "sql": """
 -- The teams table is joined three times (team1, team2, winner) using aliases.
 -- LEFT JOIN on the winner keeps ties / draws (winner_id IS NULL).
@@ -264,9 +265,9 @@ LIMIT 20;
         "level": "Intermediate",
         "title": "Players across multiple formats",
         "question": "Compare each player's performance across different cricket formats. For "
-                    "players who have played at least 2 different formats, show their total runs "
-                    "in Test cricket, ODI cricket, and T20I cricket, along with their overall "
-                    "batting average across all formats.",
+        "players who have played at least 2 different formats, show their total runs "
+        "in Test cricket, ODI cricket, and T20I cricket, along with their overall "
+        "batting average across all formats.",
         "sql": """
 -- Pivot: CASE WHEN inside SUM turns format rows into columns.
 -- Overall average = all runs / all dismissals (innings - not outs);
@@ -291,9 +292,9 @@ ORDER BY test_runs + odi_runs + t20i_runs DESC;
         "level": "Intermediate",
         "title": "Home vs away wins",
         "question": "Analyze each international team's performance when playing at home versus "
-                    "playing away. Determine whether each team played at home or away based on "
-                    "whether the venue country matches the team's country. Count wins for each "
-                    "team in both home and away conditions.",
+        "playing away. Determine whether each team played at home or away based on "
+        "whether the venue country matches the team's country. Count wins for each "
+        "team in both home and away conditions.",
         "sql": """
 -- A win is 'home' when the venue's country equals the winning team's country.
 SELECT t.team_name,
@@ -315,9 +316,9 @@ ORDER BY total_wins DESC;
         "level": "Intermediate",
         "title": "100+ run partnerships",
         "question": "Identify batting partnerships where two consecutive batsmen (batting "
-                    "positions next to each other) scored a combined total of 100 or more runs "
-                    "in the same innings. Show both player names, their combined partnership "
-                    "runs, and which innings it occurred in.",
+        "positions next to each other) scored a combined total of 100 or more runs "
+        "in the same innings. Show both player names, their combined partnership "
+        "runs, and which innings it occurred in.",
         "sql": """
 -- There is no partnership table: self-join batting_scorecard on the same
 -- match + innings where b2 batted one position after b1, then add their runs.
@@ -346,9 +347,9 @@ ORDER BY partnership_runs DESC, m.match_date DESC;
         "level": "Intermediate",
         "title": "Bowlers at the same venue",
         "question": "Examine bowling performance at different venues. For bowlers who have "
-                    "played at least 3 matches at the same venue, calculate their average economy "
-                    "rate, total wickets taken, and number of matches played at each venue. Focus "
-                    "on bowlers who bowled at least 4 overs in each match.",
+        "played at least 3 matches at the same venue, calculate their average economy "
+        "rate, total wickets taken, and number of matches played at each venue. Focus "
+        "on bowlers who bowled at least 4 overs in each match.",
         "sql": """
 -- Only spells of 4+ overs count; group per bowler per venue and keep 3+ matches.
 SELECT p.full_name   AS bowler,
@@ -372,10 +373,10 @@ ORDER BY avg_economy ASC, total_wickets DESC;
         "level": "Intermediate",
         "title": "Performance in close matches",
         "question": "Identify players who perform exceptionally well in close matches. A close "
-                    "match is one decided by less than 50 runs OR less than 5 wickets. For these "
-                    "close matches, calculate each player's average runs scored, total number of "
-                    "close matches played, and how many of those close matches their team won "
-                    "when they batted.",
+        "match is one decided by less than 50 runs OR less than 5 wickets. For these "
+        "close matches, calculate each player's average runs scored, total number of "
+        "close matches played, and how many of those close matches their team won "
+        "when they batted.",
         "sql": """
 -- The derived table (subquery in FROM) selects the close matches; then each
 -- player's innings in those matches is aggregated. COUNT(DISTINCT CASE ...)
@@ -398,7 +399,7 @@ HAVING COUNT(DISTINCT b.match_id) >= 3
 ORDER BY close_matches_won DESC, avg_runs DESC;
 """,
         "note": "Only players with at least 3 close-match innings are listed, so averages "
-                "are meaningful.",
+        "are meaningful.",
         "chart": None,
     },
     {
@@ -406,9 +407,9 @@ ORDER BY close_matches_won DESC, avg_runs DESC;
         "level": "Intermediate",
         "title": "Yearly batting since 2020",
         "question": "Track how players' batting performance changes over different years. For "
-                    "matches since 2020, show each player's average runs per match and average "
-                    "strike rate for each year. Only include players who played at least 5 "
-                    "matches in that year.",
+        "matches since 2020, show each player's average runs per match and average "
+        "strike rate for each year. Only include players who played at least 5 "
+        "matches in that year.",
         "sql": """
 -- Group innings by player and calendar year.
 -- SQLite: strftime('%Y', d)   MySQL: YEAR(d)   PostgreSQL: EXTRACT(YEAR FROM d)
@@ -435,9 +436,9 @@ ORDER BY p.full_name, season_year;
         "level": "Advanced",
         "title": "Toss advantage",
         "question": "Investigate whether winning the toss gives teams an advantage in winning "
-                    "matches. Calculate what percentage of matches are won by the team that wins "
-                    "the toss, broken down by their toss decision (choosing to bat first or bowl "
-                    "first).",
+        "matches. Calculate what percentage of matches are won by the team that wins "
+        "the toss, broken down by their toss decision (choosing to bat first or bowl "
+        "first).",
         "sql": """
 -- CTE flags whether the toss winner also won the match.
 -- SUM(COUNT(*)) OVER () is a window total, giving each decision's share of all tosses.
@@ -465,9 +466,9 @@ ORDER BY toss_decision;
         "level": "Advanced",
         "title": "Most economical bowlers (ODI + T20I)",
         "question": "Find the most economical bowlers in limited-overs cricket (ODI and T20I "
-                    "formats). Calculate each bowler's overall economy rate and total wickets "
-                    "taken. Only consider bowlers who have bowled in at least 10 matches and "
-                    "bowled at least 2 overs per match on average.",
+        "formats). Calculate each bowler's overall economy rate and total wickets "
+        "taken. Only consider bowlers who have bowled in at least 10 matches and "
+        "bowled at least 2 overs per match on average.",
         "sql": """
 -- Overs like 9.4 mean 9 overs + 4 balls, so convert to balls before adding up.
 -- Overall economy = total runs * 6 / total balls (a true weighted economy).
@@ -513,10 +514,10 @@ LIMIT 25;
         "level": "Advanced",
         "title": "Most consistent batsmen since 2022",
         "question": "Determine which batsmen are most consistent in their scoring. Calculate the "
-                    "average runs scored and the standard deviation of runs for each player. Only "
-                    "include players who have faced at least 10 balls per innings and played "
-                    "since 2022. A lower standard deviation indicates more consistent "
-                    "performance.",
+        "average runs scored and the standard deviation of runs for each player. Only "
+        "include players who have faced at least 10 balls per innings and played "
+        "since 2022. A lower standard deviation indicates more consistent "
+        "performance.",
         "sql": """
 -- Innings with 10+ balls since 2022 -> mean and sample standard deviation.
 -- STDDEV_SAMP is built into MySQL/PostgreSQL and registered on SQLite.
@@ -541,7 +542,7 @@ ORDER BY runs_std_dev ASC
 LIMIT 25;
 """,
         "note": "Players need at least 10 qualifying innings so the standard deviation is "
-                "meaningful.",
+        "meaningful.",
         "chart": {"type": "scatter", "x": "avg_runs", "y": "runs_std_dev"},
     },
     {
@@ -549,10 +550,10 @@ LIMIT 25;
         "level": "Advanced",
         "title": "Matches & averages per format",
         "question": "Analyze how many matches each player has played in different cricket "
-                    "formats and their batting average in each format. Show the count of Test "
-                    "matches, ODI matches, and T20I matches for each player, along with their "
-                    "respective batting averages. Only include players who have played at least "
-                    "20 total matches across all formats.",
+        "formats and their batting average in each format. Show the count of Test "
+        "matches, ODI matches, and T20I matches for each player, along with their "
+        "respective batting averages. Only include players who have played at least "
+        "20 total matches across all formats.",
         "sql": """
 -- CTE pivots the per-format rows; the outer query filters on the total and
 -- ranks players by experience with a window function.
@@ -584,10 +585,10 @@ ORDER BY experience_rank;
         "level": "Advanced",
         "title": "Weighted performance ranking",
         "question": "Create a comprehensive performance ranking system for players. Combine "
-                    "their batting performance (runs scored, batting average, strike rate), "
-                    "bowling performance (wickets taken, bowling average, economy rate), and "
-                    "fielding performance into a single weighted score. Rank the top performers "
-                    "in each cricket format.",
+        "their batting performance (runs scored, batting average, strike rate), "
+        "bowling performance (wickets taken, bowling average, economy rate), and "
+        "fielding performance into a single weighted score. Rank the top performers "
+        "in each cricket format.",
         "sql": """
 -- Points per the brief:
 --   Batting  = runs*0.01 + batting_average*0.5 + strike_rate*0.3
@@ -630,7 +631,7 @@ WHERE r.performance_rank <= 10
 ORDER BY CASE r.format WHEN 'Test' THEN 1 WHEN 'ODI' THEN 2 ELSE 3 END, r.performance_rank;
 """,
         "note": "Fielding points = catches x 3 + stumpings x 3 + run-outs x 2. The brief names "
-                "fielding but gives no formula, so this weighting is our assumption.",
+        "fielding but gives no formula, so this weighting is our assumption.",
         "chart": {"type": "bar", "x": "full_name", "y": "total_points", "color": "format"},
     },
     {
@@ -638,11 +639,11 @@ ORDER BY CASE r.format WHEN 'Test' THEN 1 WHEN 'ODI' THEN 2 ELSE 3 END, r.perfor
         "level": "Advanced",
         "title": "Head-to-head analysis",
         "question": "Build a head-to-head match prediction analysis between teams. For each pair "
-                    "of teams that have played at least 5 matches against each other in the last "
-                    "3 years, calculate: total matches played, wins for each team, average "
-                    "victory margin when each team wins, performance when batting first vs "
-                    "bowling first at different venues, and overall win percentage for each "
-                    "team.",
+        "of teams that have played at least 5 matches against each other in the last "
+        "3 years, calculate: total matches played, wins for each team, average "
+        "victory margin when each team wins, performance when batting first vs "
+        "bowling first at different venues, and overall win percentage for each "
+        "team.",
         "sql": """
 -- 1. recent: completed matches in the window, with the pair ordered (team_a < team_b)
 --    and whether the winner batted first (toss winner + decision tell us who batted first).
@@ -735,8 +736,9 @@ JOIN teams tb ON tb.team_id = w.team_b
 LEFT JOIN venues v ON v.venue_id = w.venue_id
 ORDER BY w.total_matches DESC, ta.team_name, tb.team_name, w.venue_matches DESC;
 """,
-        "params": {"years": {"label": "Look-back window (years)", "default": 3, "min": 1,
-                             "max": 10}},
+        "params": {
+            "years": {"label": "Look-back window (years)", "default": 3, "min": 1, "max": 10}
+        },
         "chart": None,
     },
     {
@@ -744,9 +746,9 @@ ORDER BY w.total_matches DESC, ta.team_name, tb.team_name, w.venue_matches DESC;
         "level": "Advanced",
         "title": "Recent form (last 10 innings)",
         "question": "Analyze player form and momentum over their last 10 batting innings: "
-                    "average runs in their last 5 vs last 10 innings, recent strike rate, number "
-                    "of scores above 50, and a consistency score. Categorise players as "
-                    "'Excellent Form', 'Good Form', 'Average Form', or 'Poor Form'.",
+        "average runs in their last 5 vs last 10 innings, recent strike rate, number "
+        "of scores above 50, and a consistency score. Categorise players as "
+        "'Excellent Form', 'Good Form', 'Average Form', or 'Poor Form'.",
         "sql": """
 -- ROW_NUMBER() numbers each player's innings from newest (1) to oldest.
 -- Form thresholds (applied in order):
@@ -785,9 +787,10 @@ SELECT p.full_name,
        l.fifty_plus               AS scores_50_plus,
        ROUND(l.consistency_sd, 2) AS consistency_std_dev,
        CASE
-           WHEN l.avg_last5 >= 50 OR (l.avg_last10 >= 40 AND l.fifty_plus >= 3) THEN 'Excellent Form'
-           WHEN l.avg_last10 >= 30 OR l.fifty_plus >= 2                          THEN 'Good Form'
-           WHEN l.avg_last10 >= 15                                               THEN 'Average Form'
+           WHEN l.avg_last5 >= 50
+             OR (l.avg_last10 >= 40 AND l.fifty_plus >= 3) THEN 'Excellent Form'
+           WHEN l.avg_last10 >= 30 OR l.fifty_plus >= 2     THEN 'Good Form'
+           WHEN l.avg_last10 >= 15                          THEN 'Average Form'
            ELSE 'Poor Form'
        END AS form_category
 FROM last10 l
@@ -801,16 +804,18 @@ ORDER BY l.avg_last5 DESC;
         "level": "Advanced",
         "title": "Best batting partnerships",
         "question": "Study successful batting partnerships. For pairs of players who have batted "
-                    "together (consecutive batting positions) at least 5 times, calculate their "
-                    "average partnership runs, number of partnerships above 50 runs, highest "
-                    "partnership, and success rate (percentage of partnerships above 50). Rank "
-                    "the pairs.",
+        "together (consecutive batting positions) at least 5 times, calculate their "
+        "average partnership runs, number of partnerships above 50 runs, highest "
+        "partnership, and success rate (percentage of partnerships above 50). Rank "
+        "the pairs.",
         "sql": """
 -- Partnerships are derived by the same self-join as Q13. The pair is stored
 -- with the smaller player_id first so (A, B) and (B, A) count as one pair.
 WITH partnerships AS (
-    SELECT CASE WHEN b1.player_id < b2.player_id THEN b1.player_id ELSE b2.player_id END AS player_a,
-           CASE WHEN b1.player_id < b2.player_id THEN b2.player_id ELSE b1.player_id END AS player_b,
+    SELECT CASE WHEN b1.player_id < b2.player_id
+                THEN b1.player_id ELSE b2.player_id END AS player_a,
+           CASE WHEN b1.player_id < b2.player_id
+                THEN b2.player_id ELSE b1.player_id END AS player_b,
            b1.runs + b2.runs AS runs
     FROM batting_scorecard b1
     JOIN batting_scorecard b2
@@ -849,11 +854,11 @@ LIMIT 25;
         "level": "Advanced",
         "title": "Quarterly career trajectory",
         "question": "Perform a time-series analysis of player performance evolution. For each "
-                    "player and quarter, calculate average runs and strike rate, compare with the "
-                    "previous quarter (Improving / Declining / Stable), and determine the overall "
-                    "career trajectory (Career Ascending / Career Declining / Career Stable). "
-                    "Only players with at least 6 quarters of data and at least 3 matches per "
-                    "quarter.",
+        "player and quarter, calculate average runs and strike rate, compare with the "
+        "previous quarter (Improving / Declining / Stable), and determine the overall "
+        "career trajectory (Career Ascending / Career Declining / Career Stable). "
+        "Only players with at least 6 quarters of data and at least 3 matches per "
+        "quarter.",
         "sql": """
 -- 1. quarterly: per player per quarter (only quarters with 3+ matches).
 -- 2. eligible : players with 6+ such quarters.
@@ -915,8 +920,13 @@ JOIN career c  ON c.player_id = l.player_id
 JOIN players p ON p.player_id = l.player_id
 ORDER BY p.full_name, l.yr, l.qtr;
 """,
-        "chart": {"type": "line", "x": "quarter", "y": "avg_runs", "color": "full_name",
-                  "max_series": 5},
+        "chart": {
+            "type": "line",
+            "x": "quarter",
+            "y": "avg_runs",
+            "color": "full_name",
+            "max_series": 5,
+        },
     },
 ]
 
@@ -944,7 +954,10 @@ def validate_readonly_sql(sql: str) -> tuple[bool, str]:
         return False, "Only SELECT or WITH queries are allowed in the playground."
     forbidden = _FORBIDDEN_SQL.search(body)
     if forbidden:
-        return False, f"The keyword '{forbidden.group(1).upper()}' is not allowed - read-only queries only."
+        return (
+            False,
+            f"The keyword '{forbidden.group(1).upper()}' is not allowed - read-only queries only.",
+        )
     return True, without_comments.strip().rstrip(";")
 
 

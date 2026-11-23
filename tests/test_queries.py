@@ -15,6 +15,25 @@ from utils.queries import (
 )
 
 
+def test_bar_chart_never_merges_rows_with_the_same_name():
+    import pandas as pd
+
+    from utils.ui import chart_from_config
+
+    frame = pd.DataFrame(
+        {"venue_name": ["Big Ground", "MCG", "MCG"], "capacity": [132000, 100024, 100000]}
+    )
+    fig = chart_from_config(frame, {"type": "barh", "x": "capacity", "y": "venue_name"})
+    assert list(fig.data[0].y) == ["Big Ground", "MCG", "MCG (2)"]
+    assert max(fig.data[0].x) == 132000  # no bar is the sum of two rows
+
+
+def test_q4_lists_each_venue_once():
+    frame, _ = timed_query(get_question(4)["sql"], build_params(get_question(4)))
+    assert frame.venue_name.is_unique
+    assert list(frame.capacity) == sorted(frame.capacity, reverse=True)
+
+
 def test_there_are_25_questions_in_three_levels():
     assert [q["id"] for q in QUESTIONS] == list(range(1, 26))
     assert {q["level"] for q in QUESTIONS} == set(LEVELS)

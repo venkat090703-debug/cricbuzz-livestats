@@ -38,7 +38,7 @@ RECENT = {
                                     },
                                     "venueInfo": {
                                         "id": 31,
-                                        "ground": "Wankhede Stadium",
+                                        "ground": "Fixture Test Stadium",
                                         "city": "Mumbai",
                                     },
                                 },
@@ -67,7 +67,7 @@ RECENT = {
                                     },
                                     "venueInfo": {
                                         "id": 31,
-                                        "ground": "Wankhede Stadium",
+                                        "ground": "Fixture Test Stadium",
                                         "city": "Mumbai",
                                     },
                                 }
@@ -98,7 +98,7 @@ INFO_NESTED = {
         "team2": {"id": 4, "name": "Australia", "shortName": "AUS"},
         "status": "India won by 7 wkts",
     },
-    "venueInfo": {"ground": "Wankhede Stadium", "city": "Mumbai", "capacity": "33,108"},
+    "venueInfo": {"ground": "Fixture Test Stadium", "city": "Mumbai", "capacity": "33,108"},
 }
 
 INFO_FLAT = {
@@ -250,7 +250,12 @@ SERIES = {
     ]
 }
 
-VENUE = {"ground": "Wankhede Stadium", "city": "Mumbai", "country": "India", "capacity": "33,108"}
+VENUE = {
+    "ground": "Fixture Test Stadium",
+    "city": "Mumbai",
+    "country": "India",
+    "capacity": "33,108",
+}
 
 LOADER_FIXTURES = {
     "/series/v1/international": SERIES,

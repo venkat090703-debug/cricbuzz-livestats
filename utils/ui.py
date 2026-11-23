@@ -321,6 +321,18 @@ def bar_chart(
     return style_figure(fig, height, title)
 
 
+def unique_labels(labels: pd.Series) -> pd.Series:
+    """Make bar labels unique so two rows never merge into one (summed) bar.
+
+    Plotly adds up bars that share a category name, so a repeated name such as
+    'Melbourne Cricket Ground' would show the total of both rows. Repeats get a
+    ' (2)', ' (3)' ... suffix instead.
+    """
+    text = labels.astype(str)
+    count = text.groupby(text).cumcount()
+    return text.where(count == 0, text + " (" + (count + 1).astype(str) + ")")
+
+
 def chart_from_config(frame: pd.DataFrame, config: dict | None) -> go.Figure | None:
     """Build a chart for a SQL question from its ``chart`` config (or None)."""
     if not config or frame is None or frame.empty:
@@ -331,9 +343,15 @@ def chart_from_config(frame: pd.DataFrame, config: dict | None) -> go.Figure | N
         return None
     data = frame.copy()
     if kind == "barh":
-        return bar_chart(data.head(15), x=x, y=y, horizontal=True, color=color)
+        data = data.head(15)
+        if not color:
+            data[y] = unique_labels(data[y])
+        return bar_chart(data, x=x, y=y, horizontal=True, color=color)
     if kind == "bar":
-        return bar_chart(data.head(30), x=x, y=y, color=color)
+        data = data.head(30)
+        if not color and not isinstance(y, list):
+            data[x] = unique_labels(data[x])
+        return bar_chart(data, x=x, y=y, color=color)
     if kind == "pie":
         if y is None:
             data = data[x].value_counts().rename_axis(x).reset_index(name="count")

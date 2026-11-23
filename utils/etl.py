@@ -820,6 +820,42 @@ def save_venue(venue_id, venue: dict, summary=None) -> None:
         },
         summary,
     )
+    merge_seed_venue_duplicates(int(venue_id), venue["venue_name"])
+
+
+def merge_seed_venue_duplicates(venue_id: int, venue_name: str) -> int:
+    """Fold sample (seed) venues with the same name into the real API venue.
+
+    The seed data invents rows for famous grounds (e.g. Melbourne Cricket
+    Ground). Once the real venue arrives from the API, keeping both would list
+    the ground twice, so the seed matches are moved to the real venue and the
+    seed copy is deleted.
+
+    Returns:
+        How many seed venues were merged.
+    """
+    duplicates = run_query(
+        "SELECT venue_id FROM venues WHERE LOWER(venue_name) = :name "
+        "AND venue_id <> :vid AND data_source = 'seed'",
+        {"name": venue_name.strip().lower(), "vid": venue_id},
+    )
+    for seed_id in duplicates.venue_id:
+        execute(
+            "UPDATE matches SET venue_id = :vid WHERE venue_id = :sid",
+            {"vid": venue_id, "sid": int(seed_id)},
+        )
+        execute("DELETE FROM venues WHERE venue_id = :sid", {"sid": int(seed_id)})
+    return len(duplicates)
+
+
+def merge_all_seed_venue_duplicates() -> int:
+    """Run :func:`merge_seed_venue_duplicates` for every API venue."""
+    merged = 0
+    for row in run_query(
+        "SELECT venue_id, venue_name FROM venues WHERE data_source = 'api'"
+    ).itertuples():
+        merged += merge_seed_venue_duplicates(int(row.venue_id), str(row.venue_name))
+    return merged
 
 
 def save_series(series: dict, summary=None) -> None:

@@ -320,6 +320,41 @@ def test_loader_end_to_end(loaded):
     assert "IPL" not in career.index
 
 
+def test_real_venue_replaces_seed_copy_with_same_name():
+    seed = run_query(
+        "SELECT venue_id, venue_name FROM venues WHERE data_source = 'seed' "
+        "AND venue_id IN (SELECT venue_id FROM matches) ORDER BY venue_id LIMIT 1"
+    ).iloc[0]
+    seed_id, name = int(seed.venue_id), str(seed.venue_name)
+    moved = run_query(
+        "SELECT match_id FROM matches WHERE venue_id = :v ORDER BY match_id", {"v": seed_id}
+    ).match_id.tolist()
+    seed_row = run_query("SELECT * FROM venues WHERE venue_id = :v", {"v": seed_id}).iloc[0]
+    try:
+        etl.save_venue(999_001, {"venue_name": name.upper(), "city": "X", "capacity": 1})
+        assert run_query("SELECT 1 FROM venues WHERE venue_id = :v", {"v": seed_id}).empty
+        now = run_query(
+            "SELECT match_id FROM matches WHERE venue_id = 999001 ORDER BY match_id"
+        ).match_id.tolist()
+        assert now == moved
+        names = run_query("SELECT venue_name FROM venues").venue_name.str.lower()
+        assert (names == name.lower()).sum() == 1
+    finally:  # put the seed venue back for the other tests
+        execute(
+            "INSERT INTO venues (venue_id, venue_name, city, country, capacity, data_source) "
+            "VALUES (:id, :n, :c, :co, :cap, 'seed')",
+            {
+                "id": seed_id,
+                "n": seed_row.venue_name,
+                "c": seed_row.city,
+                "co": seed_row.country,
+                "cap": int(seed_row.capacity) if seed_row.capacity == seed_row.capacity else None,
+            },
+        )
+        execute("UPDATE matches SET venue_id = :s WHERE venue_id = 999001", {"s": seed_id})
+        execute("DELETE FROM venues WHERE venue_id = 999001")
+
+
 def test_loader_rerun_creates_no_duplicates(loaded, run_script):
     before = _api_row_counts()
     run_script("scripts/load_from_api.py", "--sleep", "0", "--players", "3")

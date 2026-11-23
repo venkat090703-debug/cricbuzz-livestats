@@ -1398,10 +1398,15 @@ def main() -> int:
             "bowling_scorecard": insert_rows("bowling_scorecard", bowling_rows),
             "player_career_stats": insert_rows("player_career_stats", career_rows(all_players)),
         }
+        from utils.etl import merge_all_seed_venue_duplicates
+
+        merged = merge_all_seed_venue_duplicates()  # real API venues win over seed copies
     except DatabaseError as exc:
         print(f"[ERROR] {exc}")
         return 1
 
+    if merged:
+        print(f"Merged {merged} seed venue(s) into the real API venue with the same name.")
     print("\nSeed data inserted (data_source = 'seed'):")
     for table, count in counts.items():
         print(f"  {table:<22} {count:>6} rows")

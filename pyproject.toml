@@ -6,3 +6,13 @@ target-version = "py310"
 [tool.ruff.lint]
 # E/W = PEP 8 style, F = pyflakes, I = import order, D1 = every module/function has a docstring
 select = ["E", "W", "F", "I", "D1"]
+
+[tool.ruff.lint.per-file-ignores]
+# Test functions are self-describing; docstrings are not required there.
+"tests/*" = ["D1"]
+
+# Test settings (run:  pytest)
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = ["ignore::DeprecationWarning"]

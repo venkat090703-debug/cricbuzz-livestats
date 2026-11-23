@@ -105,6 +105,7 @@ questions** (beginner → advanced), interactive **Plotly** charts and full
 | SQLite (default) | database file `database/cricbuzz.db` |
 | Optional: `pymysql`, `psycopg2-binary` | MySQL / PostgreSQL drivers |
 | Optional: `ruff` | PEP 8 linting (`ruff check .`) |
+| Optional: `pytest` | automated tests (`pytest`) |
 
 ---
 
@@ -136,11 +137,13 @@ cricbuzz_livestats/
 │   ├── init_db.py             # creates tables + indexes
 │   ├── load_from_api.py       # fetches from the API and loads the DB
 │   └── test_queries.py        # runs all 25 queries and reports rows / time / errors
+├── tests/                     # pytest suite (see "Quality checks and tests")
 ├── .streamlit/config.toml     # cricket-green theme
 ├── .env.example               # template for your secrets
 ├── .gitignore
 ├── pyproject.toml             # ruff (lint) settings
-├── run_app.ps1                # Windows launcher (sets OPENBLAS_NUM_THREADS=1)
+├── run_app.ps1                # Windows launcher (uses .venv, sets OPENBLAS_NUM_THREADS=1)
+├── run_tests.ps1              # Windows: ruff + pytest in one command
 ├── requirements.txt
 └── README.md
 ```
@@ -382,10 +385,30 @@ in `utils/etl.py` accept both styles and treat missing numbers as 0.
 | **`OpenBLAS error: Memory allocation still failed`** (Windows, low memory) | Set `OPENBLAS_NUM_THREADS=1` before starting, e.g. `$env:OPENBLAS_NUM_THREADS="1"` in PowerShell, or use `run_app.ps1`. |
 | **MySQL/PostgreSQL driver errors** | `pip install pymysql` or `pip install psycopg2-binary`, and check `DB_URL`. |
 
-### Quality checks
+### Quality checks and tests
+
+On Windows, run everything with one command:
+
+```powershell
+.\run_tests.ps1
+```
+
+Or step by step:
 
 ```bash
-python -m py_compile main.py utils/*.py scripts/*.py database/seed_data.py
-ruff check .                   # PEP 8 + docstrings (settings in pyproject.toml)
-python scripts/test_queries.py # 25/25 queries
+ruff check .                    # PEP 8 + docstrings (settings in pyproject.toml)
+pytest                          # 141 automated tests
+python scripts/test_queries.py  # 25/25 queries against your real database
 ```
+
+The pytest suite (`tests/`) builds its own throwaway database in `.test_data/`, uses fake
+API responses and blanks `RAPIDAPI_KEY`, so it never changes your data or spends API quota.
+It covers:
+
+| File | What it checks |
+|---|---|
+| `test_api_client.py` | headers, retries/backoff, bad key, quota, 404, timeouts, cache fallback, endpoint paths |
+| `test_etl.py` | every parser (both Cricbuzz JSON styles), plus a full `load_from_api.py` run and re-run (no duplicates) |
+| `test_queries.py` | all 25 questions return rows; playground blocks writes; read-only session |
+| `test_crud.py` | create/read/update/delete, every validation rule, cascade and protected deletes |
+| `test_pages.py` | every Streamlit page loads; Live, SQL, CRUD and Top Stats interactions |

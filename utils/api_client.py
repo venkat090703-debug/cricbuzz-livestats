@@ -168,6 +168,8 @@ def _request(path: str, params: dict | None) -> dict:
         else:
             status = response.status_code
             if status == 200:
+                if not response.content.strip():
+                    return {}  # the API sends an empty body when there is no data
                 try:
                     return response.json()
                 except ValueError as exc:

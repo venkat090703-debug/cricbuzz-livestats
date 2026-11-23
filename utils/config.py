@@ -18,7 +18,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
 
 DEFAULT_DB_URL = "sqlite:///database/cricbuzz.db"
-API_CACHE_DIR = PROJECT_ROOT / "data" / "api_cache"
+# Folder for saved API responses. Tests point API_CACHE_DIR at a temp folder.
+API_CACHE_DIR = Path(os.getenv("API_CACHE_DIR") or PROJECT_ROOT / "data" / "api_cache")
 
 # Placeholder value shipped in .env.example - treated as "no key".
 _PLACEHOLDER_KEYS = {"", "your_rapidapi_key_here"}

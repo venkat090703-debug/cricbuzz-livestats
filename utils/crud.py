@@ -429,6 +429,14 @@ def validate(entity: str, values: dict, is_update: bool = False) -> list[str]:
             and values.get("victory_margin") is None
         ):
             errors.append("Enter the victory margin.")
+        if (
+            values.get("victory_type") in ("runs", "wickets", "innings")
+            and values.get("victory_margin") is not None
+            and values["victory_margin"] < 1
+        ):
+            errors.append("A winning margin must be at least 1.")
+        if values.get("victory_type") and values.get("status") != "Completed":
+            errors.append("Only a Completed match can have a result (victory type).")
         if values.get("victory_type") == "wickets" and (values.get("victory_margin") or 0) > 10:
             errors.append("A win by wickets cannot be by more than 10 wickets.")
         if values.get("status") == "Upcoming" and values.get("winner_id"):

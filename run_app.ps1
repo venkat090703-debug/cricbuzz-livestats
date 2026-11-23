@@ -1,8 +1,8 @@
-# Convenience launcher for Windows PowerShell.
-# Usage:  .\run_app.ps1            (uses the venv at D:\cricbuzz_venv by default)
+# Start the Streamlit app (Windows PowerShell).
+# Usage:  .\run_app.ps1            (uses the project's own .venv)
 #         .\run_app.ps1 -Python "C:\path\to\python.exe"
 param(
-    [string]$Python = "D:\cricbuzz_venv\Scripts\python.exe"
+    [string]$Python = "$PSScriptRoot\.venv\Scripts\python.exe"
 )
 
 # Keep NumPy/OpenBLAS to one thread (avoids memory-allocation errors on

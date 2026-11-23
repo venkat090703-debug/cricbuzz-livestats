@@ -641,7 +641,8 @@ def parse_career_table(data) -> pd.DataFrame:
             rows.append(values)
     if not headers or not rows:
         return pd.DataFrame()
-    columns = ["Stat"] + [("T20I" if h.upper() == "T20" else h) for h in headers[1:]]
+    names = [str(h or f"col{i}") for i, h in enumerate(headers[1:], start=1)]
+    columns = ["Stat"] + [("T20I" if h.upper() == "T20" else h) for h in names]
     width = len(columns)
     frame = pd.DataFrame([(r + [None] * width)[:width] for r in rows], columns=columns)
     return frame.set_index("Stat")

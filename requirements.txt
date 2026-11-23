@@ -11,5 +11,6 @@ python-dotenv>=1.0     # load secrets from .env
 # pymysql>=1.1           # MySQL      -> DB_URL=mysql+pymysql://user:pass@host:3306/cricbuzz
 # psycopg2-binary>=2.9   # PostgreSQL -> DB_URL=postgresql+psycopg2://user:pass@host:5432/cricbuzz
 
-# Optional developer tool:
-# ruff>=0.5              # PEP 8 linting: ruff check .
+# Developer tools (lint + tests):
+ruff>=0.5                # PEP 8 linting: ruff check .
+pytest>=8                # automated tests: pytest

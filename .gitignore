@@ -1,0 +1,20 @@
+# Secrets
+.env
+.streamlit/secrets.toml
+
+# Databases
+*.db
+*.db-journal
+*.sqlite3
+
+# Cached API responses (keep the folder, ignore the JSON files)
+data/api_cache/*
+!data/api_cache/.gitkeep
+
+# Python / tooling
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ruff_cache/
+.pytest_cache/

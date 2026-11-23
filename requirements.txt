@@ -1,0 +1,15 @@
+# Core dependencies for Cricbuzz LiveStats
+streamlit>=1.37        # multi-page dashboard (st.fragment, st.page_link)
+requests>=2.31         # HTTP client for the RapidAPI Cricbuzz API
+charset-normalizer>=3  # response decoding used by requests
+pandas>=2.0            # dataframes
+plotly>=5.18           # interactive charts
+SQLAlchemy>=2.0        # database-agnostic connection layer
+python-dotenv>=1.0     # load secrets from .env
+
+# Optional database drivers (uncomment the one you need):
+# pymysql>=1.1           # MySQL      -> DB_URL=mysql+pymysql://user:pass@host:3306/cricbuzz
+# psycopg2-binary>=2.9   # PostgreSQL -> DB_URL=postgresql+psycopg2://user:pass@host:5432/cricbuzz
+
+# Optional developer tool:
+# ruff>=0.5              # PEP 8 linting: ruff check .

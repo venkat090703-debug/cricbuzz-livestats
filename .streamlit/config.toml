@@ -1,0 +1,13 @@
+[theme]
+# Cricket-themed palette: dark pitch green on a light, grassy background
+primaryColor = "#1B5E20"
+backgroundColor = "#F7FAF5"
+secondaryBackgroundColor = "#E6F0E4"
+textColor = "#1A2E1A"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+runOnSave = false

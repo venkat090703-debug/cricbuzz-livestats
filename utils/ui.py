@@ -5,6 +5,7 @@ and all show the same sidebar (DB status, API status, refresh button).
 """
 
 import html
+from datetime import datetime
 
 import pandas as pd
 import plotly.express as px
@@ -135,6 +136,19 @@ def render_sidebar() -> None:
                     "2. Copy `.env.example` to `.env`.\n"
                     "3. Set `RAPIDAPI_KEY=your_key` and restart Streamlit."
                 )
+        quota = api_client.get_quota_status()
+        if quota:
+            limit = f" / {quota['limit']}" if quota.get("limit") else ""
+            reset = (
+                f" · resets {datetime.fromtimestamp(quota['reset_at']):%d %b}"
+                if quota.get("reset_at")
+                else ""
+            )
+            text = f"📊 API requests left this month: **{quota['remaining']}{limit}**{reset}"
+            if quota["remaining"] <= api_client.QUOTA_RESERVE:
+                st.warning(text + "  \nReserve reached - showing saved data.", icon="⏳")
+            else:
+                st.caption(text)
         st.caption(f"📦 {api_client.cache_file_count()} cached API responses on disk")
 
         st.info(
@@ -178,13 +192,18 @@ def show_error(exc: Exception, context: str = "") -> None:
 
 def show_source_note(data) -> None:
     """If an API response came from the disk cache, say so (and why)."""
-    if isinstance(data, dict) and data.get("_source") == "cache":
+    if not isinstance(data, dict):
+        return
+    if data.get("_source") == "cache":
         reason = data.get("_error", "")
         st.info(
             f"Showing cached API data saved at {data.get('_cached_at', 'an earlier time')}. "
             f"{reason}",
             icon="📦",
         )
+    elif data.get("_cached_at"):
+        fetched = str(data["_cached_at"]).replace("T", " ")[:16]
+        st.caption(f"🕒 Cricbuzz API data fetched at {fetched} (reused to save API quota).")
 
 
 def safe_query(func, *args, context: str = "", default=None, **kwargs):

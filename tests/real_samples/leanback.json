@@ -1,0 +1,51 @@
+{
+ "miniscore": {
+  "batsmanstriker": {
+   "id": 13105,
+   "balls": 1,
+   "runs": 0,
+   "fours": 0,
+   "sixes": 0,
+   "strkrate": "0",
+   "name": "Khaled Ahmed",
+   "iscaptain": false
+  },
+  "batsmannonstriker": {
+   "id": 8548,
+   "balls": 9,
+   "runs": 2,
+   "fours": 0,
+   "sixes": 0,
+   "strkrate": "22.22222222222222",
+   "name": "Taskin Ahmed",
+   "iscaptain": false
+  },
+  "bowlerstriker": {
+   "id": 9585,
+   "overs": "8",
+   "maidens": 2,
+   "wickets": 2,
+   "runs": 24,
+   "economy": "3",
+   "name": "Kagiso Rabada",
+   "iscaptain": false,
+   "balls": 0
+  },
+  "bowlernonstriker": {
+   "id": 14565,
+   "overs": "10",
+   "maidens": 4,
+   "wickets": 2,
+   "runs": 17,
+   "economy": "1.7",
+   "name": "Marco Jansen",
+   "iscaptain": false,
+   "balls": 0
+  },
+  "crr": 2.84,
+  "rrr": 0.0,
+  "custstatus": "",
+  "inningsid": 1,
+  "target": 0
+ }
+}

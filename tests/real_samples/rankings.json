@@ -1,0 +1,66 @@
+{
+ "rank": [
+  {
+   "id": "11808",
+   "rank": "1",
+   "name": "Shubman Gill",
+   "country": "India",
+   "rating": "806",
+   "points": "806",
+   "lastUpdatedOn": "2026-11-23",
+   "trend": "Flat",
+   "faceImageId": "616515",
+   "countryId": "2"
+  },
+  {
+   "id": "10713",
+   "rank": "2",
+   "name": "Daryl Mitchell",
+   "country": "New Zealand",
+   "rating": "778",
+   "points": "778",
+   "lastUpdatedOn": "2026-11-23",
+   "trend": "Flat",
+   "faceImageId": "845511",
+   "countryId": "13"
+  },
+  {
+   "id": "1413",
+   "rank": "3",
+   "name": "Virat Kohli",
+   "country": "India",
+   "rating": "757",
+   "points": "757",
+   "lastUpdatedOn": "2026-11-23",
+   "trend": "Flat",
+   "faceImageId": "616517",
+   "countryId": "2"
+  },
+  {
+   "id": "12173",
+   "rank": "4",
+   "name": "Ibrahim Zadran",
+   "country": "Afghanistan",
+   "rating": "752",
+   "difference": 1,
+   "points": "752",
+   "lastUpdatedOn": "2026-11-23",
+   "trend": "Up",
+   "faceImageId": "845418",
+   "countryId": "96"
+  },
+  {
+   "id": "576",
+   "rank": "5",
+   "name": "Rohit Sharma",
+   "country": "India",
+   "rating": "732",
+   "difference": -1,
+   "points": "732",
+   "lastUpdatedOn": "2026-11-23",
+   "trend": "Down",
+   "faceImageId": "616514",
+   "countryId": "2"
+  }
+ ]
+}

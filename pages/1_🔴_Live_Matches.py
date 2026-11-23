@@ -327,7 +327,8 @@ def render_scorecard(match: dict) -> None:
     if not match.get("from_db"):
         with st.spinner("Loading scorecard from the Cricbuzz API..."):
             try:
-                raw = api.get_scorecard(match["match_id"])
+                is_live = etl.map_state(match.get("state")) == "Live"
+                raw = api.get_scorecard(match["match_id"], live=is_live)
                 innings_list = etl.parse_scorecard(raw)
             except api.CricbuzzAPIError as exc:
                 show_error(exc, "Scorecard unavailable from the API")
@@ -439,28 +440,35 @@ def main() -> None:
         "Auto-refresh",
         value=False,
         key="live_auto",
-        help="Re-runs the page on a timer. Every refresh can use API quota.",
+        help="Re-runs the page on a timer. Live data is re-fetched at most every "
+        f"{api.LIVE_TTL // 60} minutes to protect the small monthly API quota.",
     )
     interval = c4.selectbox(
         "Every",
-        [30, 45, 60],
-        index=2,
+        [5, 10, 15],
+        index=1,
         key="live_interval",
-        format_func=lambda s: f"{s} s",
+        format_func=lambda m: f"{m} min",
         disabled=not auto,
     )
     with c5:
         st.write("")
-        if st.button("🔄 Refresh", width="stretch", key="live_refresh"):
+        if st.button(
+            "🔄 Refresh",
+            width="stretch",
+            key="live_refresh",
+            help=f"Redraw the page. API data younger than {api.LIVE_TTL // 60} minutes is "
+            "reused, so this does not spend quota every time.",
+        ):
             api.clear_streamlit_cache()
             st.rerun()
     if auto:
         st.caption(
-            f"⏱️ Auto-refreshing every {interval} s (API responses are cached for "
-            f"{api.LIVE_TTL} s to protect your quota)."
+            f"⏱️ Auto-refreshing every {interval} min (live API data is re-fetched at most "
+            f"every {api.LIVE_TTL // 60} min to protect your quota)."
         )
 
-    @st.fragment(run_every=timedelta(seconds=interval) if auto else None)
+    @st.fragment(run_every=timedelta(minutes=interval) if auto else None)
     def refreshing_section() -> None:
         """Fragment that re-runs on its own when auto-refresh is on."""
         try:

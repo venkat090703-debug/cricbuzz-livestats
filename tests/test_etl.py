@@ -161,6 +161,20 @@ def test_parse_miniscore():
     assert etl.parse_miniscore({}) == {}
 
 
+def test_parse_miniscore_skips_empty_striker_after_a_wicket():
+    data = {
+        "miniscore": {
+            "batsmanstriker": {"id": 0, "name": "", "runs": 0, "balls": 0},
+            "batsmannonstriker": {"id": 7, "name": "B", "runs": 0, "balls": 5},
+            "bowlerstriker": {"id": 0, "name": ""},
+        }
+    }
+    mini = etl.parse_miniscore(data)
+    assert mini["striker"] is None
+    assert mini["non_striker"]["name"] == "B"
+    assert mini["bowler"] is None
+
+
 def test_parse_miniscore_flat_lowercase_style():
     data = {
         "miniscore": {

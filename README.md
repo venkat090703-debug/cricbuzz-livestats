@@ -267,11 +267,20 @@ Foreign-key enforcement (`PRAGMA foreign_keys = ON`) is switched on in the same 
   (`https://cricbuzz-cricket.p.rapidapi.com`, headers `x-rapidapi-key` / `x-rapidapi-host`).
   No other cricket API, library or web scraping is used.
 - **Only `utils/api_client.py` makes HTTP calls.** It has one `_get()` helper with a 10 s timeout,
-  up to 3 attempts with exponential backoff on 429/5xx/network errors, and clear errors for a bad
-  key (401/403) or an exhausted quota.
+  up to 3 attempts with exponential backoff on 429/5xx/network errors (including RapidAPI's
+  "rate limit per second"), and clear errors for a bad key (401/403) or an exhausted monthly quota.
 - Every successful response is saved to `data/api_cache/`. If the API fails (or there is no
-  key) the cached copy is used and the UI says so. In Streamlit, results are also cached with
-  `st.cache_data` (60 s for live data, 1 hour for stats).
+  key) the cached copy is used and the UI says so.
+- **Quota protection.** The free Basic plan allows only **about 200 requests a month**, so:
+  - a saved response is reused, without any request, while it is fresh: live data 10 min,
+    recent/upcoming lists 30 min, stats/rankings/finished scorecards 1 day, player profiles,
+    careers, venues, squads and series 7 days;
+  - the "requests remaining" count that RapidAPI sends with every response is shown in the
+    sidebar, and when only `API_QUOTA_RESERVE` (default 10) are left the app stops calling the
+    API and shows saved data instead;
+  - auto-refresh on the Live page runs every 5–15 minutes (off by default);
+  - `load_from_api.py` defaults to `--limit 5 --players 5` (about 30 requests) and stops
+    cleanly, keeping what it loaded, when the reserve is reached.
 - The Live Matches page shows only API data (live, cached, or matches loaded earlier from the
   API). It never shows seed data.
 - **Seed data**: because the free plan cannot provide years of history, `seed_data.py` generates
@@ -287,9 +296,8 @@ Endpoints used (one function each in `api_client.py`):
 | `get_upcoming_matches()` | `/matches/v1/upcoming` |
 | `get_match_info(id)` | `/mcenter/v1/{id}` |
 | `get_scorecard(id)` | `/mcenter/v1/{id}/scard` (falls back to `/hscard`) |
-| `get_commentary(id)` | `/mcenter/v1/{id}/hcomm` (live mini-score; falls back to `/comm`) |
-| `get_top_stats(type, format)` | `/stats/v1/topstats/0?statsType=...&matchType=...` |
-| `get_top_stats_filters()` | `/stats/v1/topstats` (maps formats to `matchType` ids) |
+| `get_commentary(id)` | `/mcenter/v1/{id}/leanback` (live mini-score; falls back to `/comm`) |
+| `get_top_stats(type, format)` | `/stats/v1/topstats/0?statsType=...&matchType=1\|2\|3` (Test/ODI/T20I) |
 | `get_rankings(category, format)` | `/stats/v1/rankings/{batsmen\|bowlers\|allrounders\|teams}?formatType=...` |
 | `search_player(name)` | `/stats/v1/player/search?plrN=...` |
 | `get_player_info(id)` | `/stats/v1/player/{id}` |
@@ -301,6 +309,16 @@ Endpoints used (one function each in `api_client.py`):
 The Cricbuzz API has used two JSON styles over time (nested camelCase, e.g. `batTeamDetails`,
 and flat lowercase, e.g. `batteamname`), and it leaves out fields whose value is 0. The parsers
 in `utils/etl.py` accept both styles and treat missing numbers as 0.
+
+Things learned from the real API (Nov 2026) and handled in the code:
+- numbers and flags arrive as strings (`"368"`, `"True"` / `"False"`);
+- match info (`/mcenter/v1/{id}`) puts the **toss** text in `status` even after the match, so
+  the result is read from the match list's status instead ("India won by 7 wkts");
+- scorecards have team **names** but no team ids, so ids are matched from the two teams;
+- `/hcomm` has no live mini-score; `/leanback` and `/comm` do;
+- top-stats rows start with the player id, one value more than the headers.
+
+Trimmed copies of these real responses are kept in `tests/real_samples/` and tested.
 
 ---
 

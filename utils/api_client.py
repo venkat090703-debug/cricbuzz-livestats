@@ -19,6 +19,7 @@ Features:
 import functools
 import hashlib
 import json
+import os
 import re
 import time
 from datetime import datetime
@@ -36,8 +37,19 @@ BASE_URL = f"https://{RAPIDAPI_HOST}"
 REQUEST_TIMEOUT = 10  # seconds
 MAX_RETRIES = 3  # attempts per request
 BACKOFF_SECONDS = 1.5  # first wait; doubles after every failed attempt
-LIVE_TTL = 60  # st.cache_data ttl for live / recent / upcoming
-STATS_TTL = 3600  # st.cache_data ttl for stats / players / series
+
+# The free RapidAPI plan allows only ~200 requests a month, so a saved response
+# is reused (no request at all) while it is younger than these ages (seconds).
+LIVE_TTL = 600  # live match list and a live match's scorecard / mini-score
+RECENT_TTL = 1800  # recent and upcoming match lists
+STATS_TTL = 86_400  # stats, rankings, finished scorecards, player search (1 day)
+STATIC_TTL = 7 * 86_400  # player profiles / careers, venues, squads, series (7 days)
+
+# Requests kept in reserve: when the monthly "remaining" count reported by
+# RapidAPI drops to this number, the app stops calling the API and uses its
+# saved responses instead (so an open page can never use up the whole month).
+QUOTA_RESERVE = int(os.getenv("API_QUOTA_RESERVE", "10"))
+_QUOTA_FILE = "quota_status.meta"  # stored in API_CACHE_DIR (not counted as a response)
 
 # Our format names -> values used by the API.
 RANKING_FORMATS = {"Test": "test", "ODI": "odi", "T20I": "t20"}
@@ -128,6 +140,14 @@ def _tag(data, source: str, saved_at: str | None = None, error: str | None = Non
     return data
 
 
+def _cache_age_seconds(saved_at: str | None) -> float | None:
+    """Return how many seconds ago a cache entry was saved (None if unknown)."""
+    try:
+        return (datetime.now() - datetime.fromisoformat(saved_at)).total_seconds()
+    except (TypeError, ValueError):
+        return None
+
+
 def cache_file_count() -> int:
     """Return how many cached API responses exist on disk."""
     try:
@@ -137,12 +157,65 @@ def cache_file_count() -> int:
 
 
 # ---------------------------------------------------------------------------
+# Monthly quota tracking (RapidAPI reports it in every response's headers)
+# ---------------------------------------------------------------------------
+def _record_quota(response) -> None:
+    """Save the 'requests remaining this month' numbers sent by RapidAPI."""
+    headers = getattr(response, "headers", None) or {}
+    remaining = headers.get("X-RateLimit-Requests-Remaining")
+    if remaining is None or not str(remaining).isdigit():
+        return
+    limit = headers.get("X-RateLimit-Requests-Limit")
+    reset = headers.get("X-RateLimit-Requests-Reset")
+    now = time.time()
+    payload = {
+        "remaining": int(remaining),
+        "limit": int(limit) if str(limit).isdigit() else None,
+        "reset_at": now + int(reset) if str(reset).isdigit() else None,
+        "checked_at": now,
+    }
+    try:
+        API_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        (API_CACHE_DIR / _QUOTA_FILE).write_text(json.dumps(payload), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def get_quota_status() -> dict | None:
+    """Return the last known quota: ``{remaining, limit, reset_at, checked_at}``.
+
+    Returns None when nothing is known yet or the monthly period has reset.
+    """
+    try:
+        payload = json.loads((API_CACHE_DIR / _QUOTA_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if payload.get("reset_at") and time.time() > payload["reset_at"]:
+        return None  # a new month has started; the old count no longer applies
+    return payload
+
+
+def _check_quota_reserve() -> None:
+    """Refuse to make a request once only the reserve is left."""
+    status = get_quota_status()
+    if status and status["remaining"] <= QUOTA_RESERVE:
+        limit = f" of {status['limit']}" if status.get("limit") else ""
+        raise QuotaExceededError(
+            f"Only {status['remaining']}{limit} monthly API requests are left, and they are "
+            "kept in reserve - saved data is shown instead."
+        )
+
+
+# ---------------------------------------------------------------------------
 # Core HTTP helper
 # ---------------------------------------------------------------------------
 def _is_quota_message(text: str) -> bool:
-    """Return True if a RapidAPI error body says the quota is exhausted."""
-    lowered = text.lower()
-    return "quota" in lowered or "exceeded the" in lowered
+    """Return True if a RapidAPI error body says the *monthly* quota is used up.
+
+    RapidAPI also answers HTTP 429 "You have exceeded the rate limit per
+    second" when requests come too fast; that is temporary and is retried.
+    """
+    return "quota" in text.lower()
 
 
 def _request(path: str, params: dict | None) -> dict:
@@ -152,6 +225,7 @@ def _request(path: str, params: dict | None) -> dict:
         raise APIKeyError(
             "No RapidAPI key configured. Add RAPIDAPI_KEY to your .env file (see .env.example)."
         )
+    _check_quota_reserve()
 
     headers = {"x-rapidapi-key": api_key, "x-rapidapi-host": RAPIDAPI_HOST}
     url = f"{BASE_URL}{path}"
@@ -166,6 +240,7 @@ def _request(path: str, params: dict | None) -> dict:
         except requests.RequestException as exc:
             last_error = CricbuzzAPIError(f"Network error while calling the API: {exc}")
         else:
+            _record_quota(response)
             status = response.status_code
             if status == 200:
                 if not response.content.strip():
@@ -202,19 +277,27 @@ def _request(path: str, params: dict | None) -> dict:
     raise last_error
 
 
-def _get(path: str, params: dict | None = None):
+def _get(path: str, params: dict | None = None, max_age: float = 0):
     """GET an endpoint, saving the response and falling back to the cache.
 
     Args:
         path: API path starting with ``/``, e.g. ``/matches/v1/live``.
         params: Optional query-string parameters.
+        max_age: Reuse a saved response younger than this many seconds
+            instead of making a request (saves the small monthly quota).
 
     Returns:
-        Parsed JSON. Dict responses carry ``"_source": "api"`` or ``"cache"``.
+        Parsed JSON. Dict responses carry ``"_source": "api"`` or ``"cache"``;
+        a reused fresh response also carries ``"_cached_at"``.
 
     Raises:
         CricbuzzAPIError (or a subclass) if the API fails AND no cache exists.
     """
+    if max_age and get_api_key():
+        cached, saved_at = _load_cache(path, params)
+        age = _cache_age_seconds(saved_at)
+        if cached is not None and age is not None and 0 <= age < max_age:
+            return _tag(cached, "api", saved_at)
     try:
         data = _request(path, params)
     except CricbuzzAPIError as exc:
@@ -264,92 +347,84 @@ def _st_cached(ttl: int):
 @_st_cached(LIVE_TTL)
 def get_live_matches() -> dict:
     """Live matches: ``GET /matches/v1/live``."""
-    return _get("/matches/v1/live")
+    return _get("/matches/v1/live", max_age=LIVE_TTL)
 
 
-@_st_cached(LIVE_TTL)
+@_st_cached(RECENT_TTL)
 def get_recent_matches() -> dict:
     """Recently completed matches: ``GET /matches/v1/recent``."""
-    return _get("/matches/v1/recent")
+    return _get("/matches/v1/recent", max_age=RECENT_TTL)
 
 
-@_st_cached(LIVE_TTL)
+@_st_cached(RECENT_TTL)
 def get_upcoming_matches() -> dict:
     """Upcoming matches: ``GET /matches/v1/upcoming``."""
-    return _get("/matches/v1/upcoming")
+    return _get("/matches/v1/upcoming", max_age=RECENT_TTL)
 
 
-@_st_cached(LIVE_TTL)
+@_st_cached(STATS_TTL)
 def get_match_info(match_id: int) -> dict:
-    """Match centre info (teams, venue, toss, result): ``GET /mcenter/v1/{id}``."""
-    return _get(f"/mcenter/v1/{int(match_id)}")
+    """Match centre info (teams, venue, toss): ``GET /mcenter/v1/{id}``."""
+    return _get(f"/mcenter/v1/{int(match_id)}", max_age=STATS_TTL)
 
 
-def _get_with_fallback(primary: str, alternate: str):
+def _get_with_fallback(primary: str, alternate: str, max_age: float = 0):
     """GET ``primary``; if that endpoint fails, try ``alternate`` once.
 
     A bad key or exhausted quota would fail for both paths, so in that case
     only the alternate path's cached copy is checked (no extra request).
     """
     try:
-        return _get(primary)
+        return _get(primary, max_age=max_age)
     except CricbuzzAPIError as exc:
         if isinstance(exc, (APIKeyError, QuotaExceededError)):
             cached, saved_at = _load_cache(alternate, None)
             if cached is not None:
                 return _tag(cached, "cache", saved_at, str(exc))
             raise
-        return _get(alternate)
+        return _get(alternate, max_age=max_age)
 
 
 @_st_cached(LIVE_TTL)
-def get_scorecard(match_id: int) -> dict:
-    """Full scorecard: ``GET /mcenter/v1/{id}/scard`` (falls back to ``/hscard``)."""
+def get_scorecard(match_id: int, live: bool = False) -> dict:
+    """Full scorecard: ``GET /mcenter/v1/{id}/scard`` (falls back to ``/hscard``).
+
+    Args:
+        match_id: Cricbuzz match id.
+        live: True for a match in progress (re-fetched after 10 minutes);
+            a finished match's scorecard is reused for a day.
+    """
     mid = int(match_id)
-    return _get_with_fallback(f"/mcenter/v1/{mid}/scard", f"/mcenter/v1/{mid}/hscard")
+    return _get_with_fallback(
+        f"/mcenter/v1/{mid}/scard",
+        f"/mcenter/v1/{mid}/hscard",
+        max_age=LIVE_TTL if live else STATS_TTL,
+    )
 
 
 @_st_cached(LIVE_TTL)
 def get_commentary(match_id: int) -> dict:
-    """Commentary + mini score (current batters/bowler): ``/mcenter/v1/{id}/hcomm``.
+    """Live mini score (current batters/bowler): ``/mcenter/v1/{id}/leanback``.
 
-    Falls back to the older ``/comm`` path.
+    ``leanback`` is the smallest response that has the ``miniscore`` block
+    (``/hcomm`` does not include it); ``/comm`` is the fallback.
     """
     mid = int(match_id)
-    return _get_with_fallback(f"/mcenter/v1/{mid}/hcomm", f"/mcenter/v1/{mid}/comm")
+    return _get_with_fallback(
+        f"/mcenter/v1/{mid}/leanback", f"/mcenter/v1/{mid}/comm", max_age=LIVE_TTL
+    )
 
 
 # ---------------------------------------------------------------------------
 # Stats & rankings
 # ---------------------------------------------------------------------------
-@_st_cached(STATS_TTL)
-def get_top_stats_filters() -> dict:
-    """Available top-stat filters (match types, years...): ``/stats/v1/topstats``."""
-    return _get("/stats/v1/topstats")
-
-
 def resolve_match_type_id(format_type: str) -> int:
-    """Map 'Test' / 'ODI' / 'T20I' to the API's numeric ``matchType`` filter.
+    """Map 'Test' / 'ODI' / 'T20I' to the API's ``matchType`` filter (1 / 2 / 3).
 
-    The id is looked up in the filter list returned by the API when available
-    (it is cached), otherwise the commonly used defaults 1/2/3 are used.
+    These ids are listed in the ``filter.matchtype`` block of every
+    ``/stats/v1/topstats/0`` response, so no extra request is needed.
     """
-    default = DEFAULT_TOPSTATS_MATCH_TYPES.get(format_type, 1)
-    try:
-        filters = get_top_stats_filters()
-    except CricbuzzAPIError:
-        return default
-    block = filters.get("filter", filters) if isinstance(filters, dict) else {}
-    options = block.get("matchtype") or block.get("matchType") or block.get("matchTypes") or []
-    wanted = {"Test": "test", "ODI": "odi", "T20I": "t20"}.get(format_type, "")
-    for option in options if isinstance(options, list) else []:
-        if not isinstance(option, dict):
-            continue
-        label = str(option.get("matchTypeDesc") or option.get("matchtypedesc") or "").lower()
-        value = option.get("id") or option.get("matchTypeId") or option.get("matchtypeid")
-        if wanted and label.startswith(wanted) and str(value).isdigit():
-            return int(value)
-    return default
+    return DEFAULT_TOPSTATS_MATCH_TYPES.get(format_type, 1)
 
 
 @_st_cached(STATS_TTL)
@@ -363,7 +438,7 @@ def get_top_stats(stats_type: str, format_type: str = "ODI") -> dict:
         format_type: 'Test', 'ODI' or 'T20I'.
     """
     params = {"statsType": stats_type, "matchType": resolve_match_type_id(format_type)}
-    return _get("/stats/v1/topstats/0", params)
+    return _get("/stats/v1/topstats/0", params, max_age=STATS_TTL)
 
 
 @_st_cached(STATS_TTL)
@@ -377,7 +452,7 @@ def get_rankings(category: str = "batsmen", format_type: str = "ODI") -> dict:
     if category not in RANKING_CATEGORIES:
         raise ValueError(f"Unknown ranking category: {category}")
     params = {"formatType": RANKING_FORMATS.get(format_type, "odi")}
-    return _get(f"/stats/v1/rankings/{category}", params)
+    return _get(f"/stats/v1/rankings/{category}", params, max_age=STATS_TTL)
 
 
 # ---------------------------------------------------------------------------
@@ -386,25 +461,25 @@ def get_rankings(category: str = "batsmen", format_type: str = "ODI") -> dict:
 @_st_cached(STATS_TTL)
 def search_player(name: str) -> dict:
     """Search players by name: ``/stats/v1/player/search?plrN={name}``."""
-    return _get("/stats/v1/player/search", {"plrN": name.strip()})
+    return _get("/stats/v1/player/search", {"plrN": name.strip()}, max_age=STATS_TTL)
 
 
 @_st_cached(STATS_TTL)
 def get_player_info(player_id: int) -> dict:
     """Player profile (role, styles, DOB, team): ``/stats/v1/player/{id}``."""
-    return _get(f"/stats/v1/player/{int(player_id)}")
+    return _get(f"/stats/v1/player/{int(player_id)}", max_age=STATIC_TTL)
 
 
 @_st_cached(STATS_TTL)
 def get_player_batting(player_id: int) -> dict:
     """Career batting table per format: ``/stats/v1/player/{id}/batting``."""
-    return _get(f"/stats/v1/player/{int(player_id)}/batting")
+    return _get(f"/stats/v1/player/{int(player_id)}/batting", max_age=STATIC_TTL)
 
 
 @_st_cached(STATS_TTL)
 def get_player_bowling(player_id: int) -> dict:
     """Career bowling table per format: ``/stats/v1/player/{id}/bowling``."""
-    return _get(f"/stats/v1/player/{int(player_id)}/bowling")
+    return _get(f"/stats/v1/player/{int(player_id)}/bowling", max_age=STATIC_TTL)
 
 
 # ---------------------------------------------------------------------------
@@ -413,19 +488,19 @@ def get_player_bowling(player_id: int) -> dict:
 @_st_cached(STATS_TTL)
 def get_series_list() -> dict:
     """International series list: ``/series/v1/international``."""
-    return _get("/series/v1/international")
+    return _get("/series/v1/international", max_age=STATIC_TTL)
 
 
 @_st_cached(STATS_TTL)
 def get_venue(venue_id: int) -> dict:
     """Venue details (city, country, capacity): ``/venues/v1/{id}``."""
-    return _get(f"/venues/v1/{int(venue_id)}")
+    return _get(f"/venues/v1/{int(venue_id)}", max_age=STATIC_TTL)
 
 
 @_st_cached(STATS_TTL)
 def get_team_players(team_id: int) -> dict:
     """Squad / player list of a team: ``/teams/v1/{team_id}/players``."""
-    return _get(f"/teams/v1/{int(team_id)}/players")
+    return _get(f"/teams/v1/{int(team_id)}/players", max_age=STATIC_TTL)
 
 
 def clear_streamlit_cache() -> None:

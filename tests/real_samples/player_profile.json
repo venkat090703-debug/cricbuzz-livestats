@@ -1,0 +1,74 @@
+{
+ "id": "1413",
+ "bat": "Right Handed Bat",
+ "bowl": "Right-arm medium",
+ "name": "Virat Kohli",
+ "fullName": "Virat Kohli",
+ "height": "5 ft 9 in (175 cm) ",
+ "role": "Batsman",
+ "birthPlace": "Delhi",
+ "intlTeam": "India",
+ "teams": "India, Delhi, India Red, India U19, Royal Challengers Bengaluru, Board Presidents XI, North Zone, Indians, India A, Asia XI",
+ "DoB": "November 05, 1988 (38 years)",
+ "rankings": {
+  "bat": {
+   "odiRank": "3",
+   "testBestRank": "1",
+   "odiBestRank": "1",
+   "t20BestRank": "1"
+  },
+  "bowl": {
+   "t20BestRank": "89"
+  },
+  "all": {
+   "odiBestRank": "98",
+   "t20BestRank": "10"
+  }
+ },
+ "DoBFormat": "November 05, 1988",
+ "faceImageId": 616517,
+ "teamNameIds": [
+  {
+   "teamId": "2",
+   "teamName": "India"
+  },
+  {
+   "teamId": "81",
+   "teamName": "Delhi"
+  },
+  {
+   "teamId": "21",
+   "teamName": "India Red"
+  },
+  {
+   "teamId": "54",
+   "teamName": "India U19"
+  },
+  {
+   "teamId": "59",
+   "teamName": "Royal Challengers Bengaluru"
+  },
+  {
+   "teamId": "86",
+   "teamName": "Board Presidents XI"
+  },
+  {
+   "teamId": "233",
+   "teamName": "North Zone"
+  },
+  {
+   "teamId": "276",
+   "teamName": "Indians"
+  },
+  {
+   "teamId": "78",
+   "teamName": "India A"
+  },
+  {
+   "teamId": "37",
+   "teamName": "Asia XI"
+  }
+ ],
+ "playerTeamIds": "2, 81, 21, 54, 59, 86, 233, 276, 78, 37",
+ "intlTeamImageId": 776162
+}

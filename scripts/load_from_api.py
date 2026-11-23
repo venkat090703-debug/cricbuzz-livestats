@@ -12,8 +12,13 @@ What it does (every call goes through utils/api_client.py):
     5. profile + career stats per player    -> players, player_career_stats
 
 Re-running is safe: every row is upserted (no duplicates). The free RapidAPI
-plan has a small monthly quota, so use --limit / --players to control how
-many calls are made. Each call is followed by a short sleep (--sleep).
+plan allows only ~200 requests a month, so use --limit / --players to control
+how many calls are made. Responses saved recently are reused without a
+request, and loading stops (keeping what was loaded) when the monthly
+reserve is reached. Each real call is followed by a short sleep (--sleep).
+
+Rough cost: 2 + 2 per match + 1 per new venue/team + 3 per player.
+The defaults (--limit 5 --players 5) use about 30 requests.
 """
 
 import argparse
@@ -31,6 +36,10 @@ from utils.config import get_api_key  # noqa: E402
 from utils.db_connection import DatabaseError, get_table_names  # noqa: E402
 
 
+class StopLoading(Exception):
+    """Raised when the monthly API quota (or its reserve) is reached."""
+
+
 class Loader:
     """Runs the ETL steps and keeps track of API calls and errors."""
 
@@ -39,6 +48,7 @@ class Loader:
         self.sleep_seconds = sleep_seconds
         self.summary = etl.LoadSummary()
         self.api_calls = 0
+        self.reused = 0
         self.errors: list[str] = []
         self.known_series: set[int] = set()
         self.known_venues: set[int] = set()
@@ -50,19 +60,26 @@ class Loader:
         Returns:
             The JSON response, or None if the call failed.
         """
-        self.api_calls += 1
         try:
             data = func(*args)
-            if isinstance(data, dict) and data.get("_source") == "cache":
-                print(f"    (using cached response for {func.__name__}{args})")
-            return data
         except api.QuotaExceededError as exc:
-            raise SystemExit(f"[STOP] {exc}") from exc
+            raise StopLoading(str(exc)) from exc
         except api.CricbuzzAPIError as exc:
             self.errors.append(f"{func.__name__}{args}: {exc}")
-            return None
-        finally:
             time.sleep(self.sleep_seconds)
+            return None
+        if isinstance(data, dict) and data.get("_source") == "cache":
+            # The API failed but an older saved copy exists.
+            if "quota" in str(data.get("_error", "")).lower():
+                raise StopLoading(data["_error"])
+            print(f"    (using cached response for {func.__name__}{args})")
+            self.reused += 1
+        elif isinstance(data, dict) and data.get("_cached_at"):
+            self.reused += 1  # fresh saved response reused - no request made
+        else:
+            self.api_calls += 1
+            time.sleep(self.sleep_seconds)
+        return data
 
     def load_series(self) -> None:
         """Step 1: international series."""
@@ -178,14 +195,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--limit",
         type=int,
-        default=10,
-        help="maximum number of recent matches to load (default 10)",
+        default=5,
+        help="maximum number of recent matches to load (default 5, ~2 requests each)",
     )
     parser.add_argument(
         "--players",
         type=int,
-        default=20,
-        help="maximum number of player profiles/career stats to load (default 20)",
+        default=5,
+        help="maximum number of player profiles/career stats to load (default 5, 3 requests each)",
     )
     parser.add_argument(
         "--sleep", type=float, default=0.6, help="seconds to wait after each API call (default 0.6)"
@@ -199,11 +216,11 @@ def main() -> int:
     args = parse_args()
     if not get_api_key():
         print("[INFO] RAPIDAPI_KEY is not set - only previously cached responses can be used.")
+    loader = Loader(args.sleep)
     try:
         if "matches" not in get_table_names():
             print("[ERROR] Tables not found. Run `python scripts/init_db.py` first.")
             return 1
-        loader = Loader(args.sleep)
         if not args.skip_series:
             loader.load_series()
         teams = loader.load_matches(max(args.limit, 0))
@@ -212,11 +229,17 @@ def main() -> int:
     except DatabaseError as exc:
         print(f"[ERROR] {exc}")
         return 1
+    except StopLoading as exc:
+        print(f"\n[STOP] {exc}\n       Everything loaded before this point has been saved.")
 
     print("\n===== Load summary =====")
     frame = loader.summary.as_frame()
     print(frame.to_string(index=False) if not frame.empty else "No rows loaded.")
-    print(f"API calls made: {loader.api_calls}")
+    print(f"API requests made: {loader.api_calls} (saved responses reused: {loader.reused})")
+    quota = api.get_quota_status()
+    if quota:
+        limit = f" of {quota['limit']}" if quota.get("limit") else ""
+        print(f"API requests left this month: {quota['remaining']}{limit}")
     if loader.errors:
         print(f"\n{len(loader.errors)} problem(s):")
         for message in loader.errors[:20]:

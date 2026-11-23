@@ -1,0 +1,57 @@
+{
+ "player": [
+  {
+   "name": "BATSMEN",
+   "imageId": 174146
+  },
+  {
+   "id": "11808",
+   "name": "Shubman Gill",
+   "imageId": 616515,
+   "battingStyle": "Right-hand bat",
+   "bowlingStyle": "Right-arm offbreak"
+  },
+  {
+   "id": "13940",
+   "name": "Yashasvi Jaiswal",
+   "imageId": 591942,
+   "battingStyle": "Left-hand bat",
+   "bowlingStyle": "Right-arm legbreak"
+  },
+  {
+   "id": "13866",
+   "name": "Sai Sudharsan",
+   "imageId": 717782,
+   "battingStyle": "Left-hand bat",
+   "bowlingStyle": "Right-arm legbreak"
+  },
+  {
+   "id": "576",
+   "name": "Rohit Sharma",
+   "imageId": 616514,
+   "battingStyle": "Right-hand bat",
+   "bowlingStyle": "Right-arm offbreak"
+  },
+  {
+   "id": "1413",
+   "name": "Virat Kohli",
+   "imageId": 616517,
+   "battingStyle": "Right-hand bat",
+   "bowlingStyle": "Right-arm medium"
+  },
+  {
+   "id": "7915",
+   "name": "Suryakumar Yadav",
+   "imageId": 846028,
+   "battingStyle": "Right-hand bat",
+   "bowlingStyle": "Right-arm offbreak"
+  },
+  {
+   "id": "9428",
+   "name": "Shreyas Iyer",
+   "imageId": 616518,
+   "battingStyle": "Right-hand bat",
+   "bowlingStyle": "Right-arm legbreak"
+  }
+ ]
+}

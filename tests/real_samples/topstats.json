@@ -1,0 +1,78 @@
+{
+ "filter": {
+  "matchtype": [
+   {
+    "matchTypeId": "1",
+    "matchTypeDesc": "test"
+   },
+   {
+    "matchTypeId": "2",
+    "matchTypeDesc": "odi"
+   },
+   {
+    "matchTypeId": "3",
+    "matchTypeDesc": "t20"
+   }
+  ],
+  "selectedMatchType": "odi"
+ },
+ "headers": [
+  "Batter",
+  "M",
+  "I",
+  "R",
+  "SR"
+ ],
+ "values": [
+  {
+   "values": [
+    "25",
+    "Tendulkar",
+    "463",
+    "452",
+    "18426",
+    "86.24"
+   ]
+  },
+  {
+   "values": [
+    "1413",
+    "Virat Kohli",
+    "321",
+    "309",
+    "15195",
+    "94.50"
+   ]
+  },
+  {
+   "values": [
+    "104",
+    "Sangakkara",
+    "404",
+    "380",
+    "14234",
+    "78.86"
+   ]
+  },
+  {
+   "values": [
+    "38",
+    "Ricky Ponting",
+    "375",
+    "365",
+    "13704",
+    "80.39"
+   ]
+  },
+  {
+   "values": [
+    "102",
+    "S Jayasuriya",
+    "445",
+    "433",
+    "13430",
+    "91.22"
+   ]
+  }
+ ]
+}

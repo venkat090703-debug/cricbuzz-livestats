@@ -87,6 +87,13 @@ def to_float(value, default: float | None = 0.0) -> float | None:
         return default
 
 
+def to_bool(value) -> bool:
+    """Convert API flags to bool; the flat JSON style sends ``"True"`` / ``"False"`` strings."""
+    if isinstance(value, str):
+        return value.strip().lower() in ("true", "1", "yes")
+    return bool(value)
+
+
 def normalize_format(raw) -> str | None:
     """Map API formats ('TEST', 'odi', 'T20', 'T20I') to 'Test' / 'ODI' / 'T20I'."""
     text = str(raw or "").strip().upper()
@@ -294,6 +301,10 @@ def parse_match_info(data) -> dict:
     toss = pick(info, "tossResults", "tossresults", default={}) or {}
     result = pick(info, "result", default={}) or {}
     status = pick(info, "status", default="")
+    if parse_toss_text(status)["toss_decision"]:
+        # The flat match-info style puts the toss text ("India opt to bowl") in
+        # ``status`` even after the match ends, so it is not a result.
+        status = ""
 
     decision_raw = str(pick(toss, "decision", default="")).lower()
     toss_decision = "bat" if decision_raw.startswith("bat") else ("bowl" if decision_raw else None)
@@ -384,8 +395,8 @@ def _parse_batting(rows: list) -> list[dict]:
                 "fours": to_int(pick(row, "fours")),
                 "sixes": to_int(pick(row, "sixes")),
                 "strike_rate": strike or 0.0,
-                "is_captain": bool(pick(row, "isCaptain", "iscaptain", default=False)),
-                "is_keeper": bool(pick(row, "isKeeper", "iskeeper", default=False)),
+                "is_captain": to_bool(pick(row, "isCaptain", "iscaptain", default=False)),
+                "is_keeper": to_bool(pick(row, "isKeeper", "iskeeper", default=False)),
             }
         )
     for position, row in enumerate(batting, start=1):
@@ -505,8 +516,8 @@ def parse_miniscore(data) -> dict:
 
     def batter(block):
         """Normalise a batter block from either JSON style."""
-        if not isinstance(block, dict) or not block:
-            return None
+        if not isinstance(block, dict) or not pick(block, "batName", "name"):
+            return None  # right after a wicket the API sends an empty striker
         return {
             "name": pick(block, "batName", "name", default=""),
             "runs": to_int(pick(block, "batRuns", "runs")),
@@ -515,7 +526,7 @@ def parse_miniscore(data) -> dict:
 
     def bowler(block):
         """Normalise a bowler block from either JSON style."""
-        if not isinstance(block, dict) or not block:
+        if not isinstance(block, dict) or not pick(block, "bowlName", "name"):
             return None
         return {
             "name": pick(block, "bowlName", "name", default=""),
@@ -534,7 +545,7 @@ def parse_miniscore(data) -> dict:
         "status": pick(
             pick(mini, "matchScoreDetails", default={}) or {},
             "customStatus",
-            default=pick(mini, "status", default=""),
+            default=pick(mini, "custStatus", "status", default=""),
         ),
     }
 
@@ -871,6 +882,10 @@ def save_match(match: dict, summary=None) -> bool:
     if not match.get("team1_id") or not match.get("team2_id"):
         return False
     start = match.get("start_ist")
+    if not match.get("victory_type"):
+        # Flat match-info has no result block: read it from the status text,
+        # e.g. "India won by 7 wkts" from the recent-matches list.
+        match = {**match, **parse_result_text(match.get("status"))}
     winner_id = match.get("winner_id") or _team_id_by_name(match.get("winner_name"), match)
     toss_id = match.get("toss_winner_id") or _team_id_by_name(match.get("toss_winner_name"), match)
     upsert_row(
@@ -1030,6 +1045,13 @@ def career_rows(player_id: int, batting: pd.DataFrame, bowling: pd.DataFrame) ->
         ):
             matches = bowling[fmt].get("Matches")
             row["matches"] = to_int(matches, 0)
+        if not row.get("wickets"):
+            # With no wicket the API still sends an average "0.0" and best figures
+            # such as "0/0" - these are not real bowling records.
+            row["bowling_average"] = None
+            row["best_bowling"] = None
+        if not row.get("economy"):
+            row["economy"] = None  # "0.0" means the player did not bowl in this format
         if row.get("matches"):
             rows.append(row)
     return rows

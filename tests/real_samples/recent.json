@@ -1,0 +1,894 @@
+{
+ "typeMatches": [
+  {
+   "matchType": "International",
+   "seriesMatches": [
+    {
+     "seriesAdWrapper": {
+      "seriesId": 12543,
+      "seriesName": "India tour of New Zealand 2026",
+      "matches": [
+       {
+        "matchInfo": {
+         "matchId": 161285,
+         "seriesId": 12543,
+         "seriesName": "India tour of New Zealand 2026",
+         "matchDesc": "1st Test",
+         "matchFormat": "TEST",
+         "startDate": "1795039200000",
+         "endDate": "1795410000000",
+         "state": "Complete",
+         "status": "Match drawn",
+         "team1": {
+          "teamId": 13,
+          "teamName": "New Zealand",
+          "teamSName": "NZ",
+          "imageId": 776333
+         },
+         "team2": {
+          "teamId": 2,
+          "teamName": "India",
+          "teamSName": "IND",
+          "imageId": 776162
+         },
+         "venueInfo": {
+          "id": 45,
+          "ground": "Basin Reserve",
+          "city": "Wellington",
+          "timezone": "+13:00",
+          "latitude": "-41.161720",
+          "longitude": "175.323914"
+         },
+         "seriesStartDt": "1792627200000",
+         "seriesEndDt": "1796256000000",
+         "isTimeAnnounced": true,
+         "stateTitle": "Complete",
+         "isFantasyEnabled": true,
+         "hideScoreStatus": "Match completed"
+        },
+        "matchScore": {
+         "team1Score": {
+          "inngs1": {
+           "inningsId": 1,
+           "runs": 368,
+           "wickets": 10,
+           "overs": 120.6
+          },
+          "inngs2": {
+           "inningsId": 3,
+           "runs": 239,
+           "wickets": 5,
+           "overs": 119.6
+          }
+         },
+         "team2Score": {
+          "inngs1": {
+           "inningsId": 2,
+           "runs": 720,
+           "wickets": 9,
+           "overs": 165.6,
+           "isDeclared": true
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "seriesAdWrapper": {
+      "seriesId": 11876,
+      "seriesName": "England tour of Australia, 2026",
+      "matches": [
+       {
+        "matchInfo": {
+         "matchId": 151338,
+         "seriesId": 11876,
+         "seriesName": "England tour of Australia, 2026",
+         "matchDesc": "1st T20I",
+         "matchFormat": "T20",
+         "startDate": "1795248900000",
+         "endDate": "1795261500000",
+         "state": "Complete",
+         "status": "Australia won by 3 wkts",
+         "team1": {
+          "teamId": 9,
+          "teamName": "England",
+          "teamSName": "ENG",
+          "imageId": 776237
+         },
+         "team2": {
+          "teamId": 4,
+          "teamName": "Australia",
+          "teamSName": "AUS",
+          "imageId": 776202
+         },
+         "venueInfo": {
+          "id": 87,
+          "ground": "Melbourne Cricket Ground",
+          "city": "Melbourne",
+          "timezone": "+11:00",
+          "latitude": "-37.819967",
+          "longitude": "144.983449"
+         },
+         "currBatTeamId": 4,
+         "seriesStartDt": "1794009600000",
+         "seriesEndDt": "1796342400000",
+         "isTimeAnnounced": true,
+         "stateTitle": "AUS Won",
+         "isFantasyEnabled": true,
+         "hideScoreStatus": "Match completed"
+        },
+        "matchScore": {
+         "team1Score": {
+          "inngs1": {
+           "inningsId": 1,
+           "runs": 187,
+           "wickets": 9,
+           "overs": 19.6
+          }
+         },
+         "team2Score": {
+          "inngs1": {
+           "inningsId": 2,
+           "runs": 191,
+           "wickets": 7,
+           "overs": 19.5
+          }
+         }
+        }
+       },
+       {
+        "matchInfo": {
+         "matchId": 151334,
+         "seriesId": 11876,
+         "seriesName": "England tour of Australia, 2026",
+         "matchDesc": "3rd ODI",
+         "matchFormat": "ODI",
+         "startDate": "1794972600000",
+         "endDate": "1795001400000",
+         "state": "Complete",
+         "status": "England won by 97 runs",
+         "team1": {
+          "teamId": 9,
+          "teamName": "England",
+          "teamSName": "ENG",
+          "imageId": 776237
+         },
+         "team2": {
+          "teamId": 4,
+          "teamName": "Australia",
+          "teamSName": "AUS",
+          "imageId": 776202
+         },
+         "venueInfo": {
+          "id": 39,
+          "ground": "Bellerive Oval",
+          "city": "Hobart",
+          "timezone": "+11:00",
+          "latitude": "-42.877296",
+          "longitude": "147.374013"
+         },
+         "currBatTeamId": 9,
+         "seriesStartDt": "1794009600000",
+         "seriesEndDt": "1796342400000",
+         "isTimeAnnounced": true,
+         "stateTitle": "ENG Won",
+         "hideScoreStatus": "Match completed"
+        },
+        "matchScore": {
+         "team1Score": {
+          "inngs1": {
+           "inningsId": 1,
+           "runs": 328,
+           "wickets": 10,
+           "overs": 48.3
+          }
+         },
+         "team2Score": {
+          "inngs1": {
+           "inningsId": 2,
+           "runs": 231,
+           "wickets": 10,
+           "overs": 46.5
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "matchType": "League",
+   "seriesMatches": [
+    {
+     "seriesAdWrapper": {
+      "seriesId": 12037,
+      "seriesName": "International League T20 2026",
+      "matches": [
+       {
+        "matchInfo": {
+         "matchId": 175240,
+         "seriesId": 12037,
+         "seriesName": "International League T20 2026",
+         "matchDesc": "3rd Match",
+         "matchFormat": "T20",
+         "startDate": "1795357800000",
+         "endDate": "1795370400000",
+         "state": "Complete",
+         "status": "Abu Dhabi Knight Riders won by 55 runs",
+         "team1": {
+          "teamId": 1300,
+          "teamName": "Abu Dhabi Knight Riders",
+          "teamSName": "ADKR",
+          "imageId": 825011
+         },
+         "team2": {
+          "teamId": 1298,
+          "teamName": "Dubai Capitals",
+          "teamSName": "DCP",
+          "imageId": 831136
+         },
+         "venueInfo": {
+          "id": 153,
+          "ground": "Dubai International Cricket Stadium",
+          "city": "Dubai",
+          "timezone": "+04:00",
+          "latitude": "25.046842",
+          "longitude": "55.218969"
+         },
+         "currBatTeamId": 1300,
+         "seriesStartDt": "1795219200000",
+         "seriesEndDt": "1797897600000",
+         "isTimeAnnounced": true,
+         "stateTitle": "ADKR Won",
+         "hideScoreStatus": "Match completed"
+        },
+        "matchScore": {
+         "team1Score": {
+          "inngs1": {
+           "inningsId": 1,
+           "runs": 167,
+           "wickets": 6,
+           "overs": 19.6
+          }
+         },
+         "team2Score": {
+          "inngs1": {
+           "inningsId": 2,
+           "runs": 112,
+           "wickets": 10,
+           "overs": 17.5
+          }
+         }
+        }
+       },
+       {
+        "matchInfo": {
+         "matchId": 175237,
+         "seriesId": 12037,
+         "seriesName": "International League T20 2026",
+         "matchDesc": "2nd Match",
+         "matchFormat": "T20",
+         "startDate": "1795341600000",
+         "endDate": "1795354200000",
+         "state": "Complete",
+         "status": "Gulf Giants won by 7 runs",
+         "team1": {
+          "teamId": 1319,
+          "teamName": "Gulf Giants",
+          "teamSName": "GG",
+          "imageId": 825009
+         },
+         "team2": {
+          "teamId": 1312,
+          "teamName": "Sharjah Warriorz",
+          "teamSName": "SW",
+          "imageId": 825010
+         },
+         "venueInfo": {
+          "id": 140,
+          "ground": "Sharjah Cricket Stadium",
+          "city": "Sharjah",
+          "timezone": "+04:00",
+          "latitude": "25.33095",
+          "longitude": "55.420902"
+         },
+         "currBatTeamId": 1319,
+         "seriesStartDt": "1795219200000",
+         "seriesEndDt": "1797897600000",
+         "isTimeAnnounced": true,
+         "stateTitle": "GG Won",
+         "hideScoreStatus": "Match completed"
+        },
+        "matchScore": {
+         "team1Score": {
+          "inngs1": {
+           "inningsId": 1,
+           "runs": 168,
+           "wickets": 8,
+           "overs": 19.6
+          }
+         },
+         "team2Score": {
+          "inngs1": {
+           "inningsId": 2,
+           "runs": 161,
+           "wickets": 7,
+           "overs": 19.6
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "seriesAdWrapper": {
+      "seriesId": 12420,
+      "seriesName": "Syed Mushtaq Ali Trophy Elite 2026",
+      "matches": [
+       {
+        "matchInfo": {
+         "matchId": 165061,
+         "seriesId": 12420,
+         "seriesName": "Syed Mushtaq Ali Trophy Elite 2026",
+         "matchDesc": "Elite Group A",
+         "matchFormat": "T20",
+         "startDate": "1795345200000",
+         "endDate": "1795357800000",
+         "state": "Complete",
+         "status": "Uttar Pradesh won by 12 runs",
+         "team1": {
+          "teamId": 93,
+          "teamName": "Uttar Pradesh",
+          "teamSName": "UP",
+          "imageId": 172185
+         },
+         "team2": {
+          "teamId": 243,
+          "teamName": "Jharkhand",
+          "teamSName": "JHKD",
+          "imageId": 172296
+         },
+         "venueInfo": {
+          "id": 81,
+          "ground": "Wankhede Stadium",
+          "city": "Mumbai",
+          "timezone": "+05:30",
+          "latitude": "18.938956",
+          "longitude": "72.825719"
+         },
+         "currBatTeamId": 93,
+         "seriesStartDt": "1794614400000",
+         "seriesEndDt": "1796688000000",
+         "isTimeAnnounced": true,
+         "stateTitle": "UP Won",
+         "hideScoreStatus": "Match completed"
+        },
+        "matchScore": {
+         "team1Score": {
+          "inngs1": {
+           "inningsId": 1,
+           "runs": 181,
+           "wickets": 7,
+           "overs": 19.6
+          }
+         },
+         "team2Score": {
+          "inngs1": {
+           "inningsId": 2,
+           "runs": 169,
+           "wickets": 8,
+           "overs": 19.6
+          }
+         }
+        }
+       },
+       {
+        "matchInfo": {
+         "matchId": 165080,
+         "seriesId": 12420,
+         "seriesName": "Syed Mushtaq Ali Trophy Elite 2026",
+         "matchDesc": "Elite Group D",
+         "matchFormat": "T20",
+         "startDate": "1795345200000",
+         "endDate": "1795357800000",
+         "state": "Complete",
+         "status": "Odisha won by 13 runs",
+         "team1": {
+          "teamId": 249,
+          "teamName": "Odisha",
+          "teamSName": "ODSA",
+          "imageId": 776395
+         },
+         "team2": {
+          "teamId": 253,
+          "teamName": "Goa",
+          "teamSName": "GOA",
+          "imageId": 172306
+         },
+         "venueInfo": {
+          "id": 31,
+          "ground": "Eden Gardens",
+          "city": "Kolkata",
+          "timezone": "+05:30",
+          "latitude": "22.564527",
+          "longitude": "88.343247"
+         },
+         "currBatTeamId": 249,
+         "seriesStartDt": "1794614400000",
+         "seriesEndDt": "1796688000000",
+         "isTimeAnnounced": true,
+         "stateTitle": "ODSA Won",
+         "hideScoreStatus": "Match completed"
+        },
+        "matchScore": {
+         "team1Score": {
+          "inngs1": {
+           "inningsId": 1,
+           "runs": 207,
+           "wickets": 6,
+           "overs": 19.6
+          }
+         },
+         "team2Score": {
+          "inngs1": {
+           "inningsId": 2,
+           "runs": 194,
+           "wickets": 7,
+           "overs": 19.6
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "matchType": "Domestic",
+   "seriesMatches": [
+    {
+     "seriesAdWrapper": {
+      "seriesId": 13402,
+      "seriesName": "ACC Men's Asia Cup Rising Stars 2026",
+      "matches": [
+       {
+        "matchInfo": {
+         "matchId": 177181,
+         "seriesId": 13402,
+         "seriesName": "ACC Men's Asia Cup Rising Stars 2026",
+         "matchDesc": "9th Match, Group A",
+         "matchFormat": "ODI",
+         "startDate": "1795413600000",
+         "endDate": "1795442400000",
+         "state": "Complete",
+         "status": "Afghanistan A won by 7 wkts",
+         "team1": {
+          "teamId": 8,
+          "teamName": "Hong Kong, China",
+          "teamSName": "HKC",
+          "imageId": 776271
+         },
+         "team2": {
+          "teamId": 341,
+          "teamName": "Afghanistan A",
+          "teamSName": "AFGA",
+          "imageId": 172389
+         },
+         "venueInfo": {
+          "id": 1860,
+          "ground": "University of Doha for Science and Technology",
+          "city": "Doha",
+          "timezone": "+03:00",
+          "latitude": "25.3632427",
+          "longitude": "51.48228"
+         },
+         "currBatTeamId": 341,
+         "seriesStartDt": "1795046400000",
+         "seriesEndDt": "1796083200000",
+         "isTimeAnnounced": true,
+         "stateTitle": "Complete",
+         "hideScoreStatus": "Match completed"
+        },
+        "matchScore": {
+         "team1Score": {
+          "inngs1": {
+           "inningsId": 1,
+           "runs": 66,
+           "wickets": 10,
+           "overs": 21.3
+          }
+         },
+         "team2Score": {
+          "inngs1": {
+           "inningsId": 2,
+           "runs": 72,
+           "wickets": 3,
+           "overs": 10.2
+          }
+         }
+        }
+       },
+       {
+        "matchInfo": {
+         "matchId": 177178,
+         "seriesId": 13402,
+         "seriesName": "ACC Men's Asia Cup Rising Stars 2026",
+         "matchDesc": "8th Match, Group B",
+         "matchFormat": "ODI",
+         "startDate": "1795341600000",
+         "endDate": "1795370400000",
+         "state": "Complete",
+         "status": "Pakistan A won by 48 runs",
+         "team1": {
+          "teamId": 325,
+          "teamName": "Pakistan A",
+          "teamSName": "PAKA",
+          "imageId": 776313
+         },
+         "team2": {
+          "teamId": 78,
+          "teamName": "India A",
+          "teamSName": "INDA",
+          "imageId": 776181
+         },
+         "venueInfo": {
+          "id": 582,
+          "ground": "West End Park International Cricket Stadium",
+          "city": "Doha",
+          "timezone": "+03:00",
+          "latitude": "25.189391",
+          "longitude": "51.460211"
+         },
+         "currBatTeamId": 325,
+         "seriesStartDt": "1795046400000",
+         "seriesEndDt": "1796083200000",
+         "isTimeAnnounced": true,
+         "stateTitle": "PAKA Won",
+         "isFantasyEnabled": true,
+         "hideScoreStatus": "Match completed"
+        },
+        "matchScore": {
+         "team1Score": {
+          "inngs1": {
+           "inningsId": 1,
+           "runs": 313,
+           "wickets": 10,
+           "overs": 49.2
+          }
+         },
+         "team2Score": {
+          "inngs1": {
+           "inningsId": 2,
+           "runs": 265,
+           "wickets": 10,
+           "overs": 49.1
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "seriesAdWrapper": {
+      "seriesId": 13377,
+      "seriesName": "England Lions tour of West Indies, 2026",
+      "matches": [
+       {
+        "matchInfo": {
+         "matchId": 176540,
+         "seriesId": 13377,
+         "seriesName": "England Lions tour of West Indies, 2026",
+         "matchDesc": "5th Unofficial ODI",
+         "matchFormat": "ODI",
+         "startDate": "1794852000000",
+         "endDate": "1794880800000",
+         "state": "Complete",
+         "status": "England Lions won by 88 runs",
+         "team1": {
+          "teamId": 42,
+          "teamName": "England Lions",
+          "teamSName": "ENGA",
+          "imageId": 776239
+         },
+         "team2": {
+          "teamId": 207,
+          "teamName": "West Indies A",
+          "teamSName": "WIA",
+          "imageId": 776192
+         },
+         "venueInfo": {
+          "id": 96,
+          "ground": "Warner Park",
+          "city": "Basseterre, St Kitts",
+          "timezone": "-04:00",
+          "latitude": "17.298562",
+          "longitude": "-62.723093"
+         },
+         "currBatTeamId": 42,
+         "seriesStartDt": "1793491200000",
+         "seriesEndDt": "1794960000000",
+         "isTimeAnnounced": true,
+         "stateTitle": "ENGA Won",
+         "hideScoreStatus": "Match completed"
+        },
+        "matchScore": {
+         "team1Score": {
+          "inngs1": {
+           "inningsId": 1,
+           "runs": 326,
+           "wickets": 10,
+           "overs": 49.6
+          }
+         },
+         "team2Score": {
+          "inngs1": {
+           "inningsId": 2,
+           "runs": 238,
+           "wickets": 10,
+           "overs": 43.6
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "matchType": "Women",
+   "seriesMatches": [
+    {
+     "seriesAdWrapper": {
+      "seriesId": 12677,
+      "seriesName": "Womens Big Bash League 2026",
+      "matches": [
+       {
+        "matchInfo": {
+         "matchId": 162917,
+         "seriesId": 12677,
+         "seriesName": "Womens Big Bash League 2026",
+         "matchDesc": "32nd Match",
+         "matchFormat": "T20",
+         "startDate": "1795335000000",
+         "endDate": "1795347600000",
+         "state": "Complete",
+         "status": "No result due to rain",
+         "team1": {
+          "teamId": 359,
+          "teamName": "Melbourne Stars Women",
+          "teamSName": "MLSW",
+          "imageId": 824988
+         },
+         "team2": {
+          "teamId": 358,
+          "teamName": "Melbourne Renegades Women",
+          "teamSName": "MLRW",
+          "imageId": 824986
+         },
+         "venueInfo": {
+          "id": 122,
+          "ground": "Junction Oval",
+          "city": "Melbourne",
+          "timezone": "+11:00",
+          "latitude": "-37.856007",
+          "longitude": "144.980155"
+         },
+         "seriesStartDt": "1793232000000",
+         "seriesEndDt": "1796601600000",
+         "isTimeAnnounced": true,
+         "stateTitle": "Complete",
+         "hideScoreStatus": "Match completed"
+        },
+        "matchScore": {
+         "team1Score": {
+          "inngs1": {
+           "inningsId": 1,
+           "runs": 159,
+           "wickets": 7,
+           "overs": 19.6
+          }
+         },
+         "team2Score": {
+          "inngs1": {
+           "inningsId": 2,
+           "runs": 28,
+           "overs": 2.6
+          }
+         }
+        }
+       },
+       {
+        "matchInfo": {
+         "matchId": 162907,
+         "seriesId": 12677,
+         "seriesName": "Womens Big Bash League 2026",
+         "matchDesc": "31st Match",
+         "matchFormat": "T20",
+         "startDate": "1795322400000",
+         "endDate": "1795335000000",
+         "state": "Complete",
+         "status": "Adelaide Strikers Women won by 37 runs",
+         "team1": {
+          "teamId": 355,
+          "teamName": "Adelaide Strikers Women",
+          "teamSName": "ADSW",
+          "imageId": 824978
+         },
+         "team2": {
+          "teamId": 356,
+          "teamName": "Brisbane Heat Women",
+          "teamSName": "BRHW",
+          "imageId": 824980
+         },
+         "venueInfo": {
+          "id": 300,
+          "ground": "Allan Border Field",
+          "city": "Brisbane",
+          "timezone": "+10:00",
+          "latitude": "-27.435145",
+          "longitude": "153.046143"
+         },
+         "currBatTeamId": 355,
+         "seriesStartDt": "1793232000000",
+         "seriesEndDt": "1796601600000",
+         "isTimeAnnounced": true,
+         "stateTitle": "ADSW Won",
+         "hideScoreStatus": "Match completed"
+        },
+        "matchScore": {
+         "team1Score": {
+          "inngs1": {
+           "inningsId": 1,
+           "runs": 179,
+           "wickets": 4,
+           "overs": 19.6
+          }
+         },
+         "team2Score": {
+          "inngs1": {
+           "inningsId": 2,
+           "runs": 142,
+           "wickets": 9,
+           "overs": 19.6
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "seriesAdWrapper": {
+      "seriesId": 13420,
+      "seriesName": "ICC Women's Emerging Nations Trophy, 2026",
+      "matches": [
+       {
+        "matchInfo": {
+         "matchId": 177593,
+         "seriesId": 13420,
+         "seriesName": "ICC Women's Emerging Nations Trophy, 2026",
+         "matchDesc": "28th Match, Super Six (B3 v A2)",
+         "matchFormat": "T20",
+         "startDate": "1795425300000",
+         "endDate": "1795437900000",
+         "state": "Complete",
+         "status": "Scotland Women won by 74 runs",
+         "team1": {
+          "teamId": 389,
+          "teamName": "Scotland Women",
+          "teamSName": "SCOW",
+          "imageId": 776283
+         },
+         "team2": {
+          "teamId": 388,
+          "teamName": "Zimbabwe Women",
+          "teamSName": "ZIMW",
+          "imageId": 776203
+         },
+         "venueInfo": {
+          "id": 1438490,
+          "ground": "Karwan Cricket Ground",
+          "city": "Ajman",
+          "timezone": "+04:00",
+          "latitude": "25.4013529",
+          "longitude": "55.5553004"
+         },
+         "currBatTeamId": 389,
+         "seriesStartDt": "1794441600000",
+         "seriesEndDt": "1795737600000",
+         "isTimeAnnounced": true,
+         "stateTitle": "Complete",
+         "hideScoreStatus": "Match completed"
+        },
+        "matchScore": {
+         "team1Score": {
+          "inngs1": {
+           "inningsId": 1,
+           "runs": 146,
+           "wickets": 8,
+           "overs": 19.6
+          }
+         },
+         "team2Score": {
+          "inngs1": {
+           "inningsId": 2,
+           "runs": 72,
+           "wickets": 10,
+           "overs": 16.2
+          }
+         }
+        }
+       },
+       {
+        "matchInfo": {
+         "matchId": 177600,
+         "seriesId": 13420,
+         "seriesName": "ICC Women's Emerging Nations Trophy, 2026",
+         "matchDesc": "29th Match, Super Six (A3 v B2)",
+         "matchFormat": "T20",
+         "startDate": "1795425300000",
+         "endDate": "1795437900000",
+         "state": "Complete",
+         "status": "Ireland Women won by 44 runs",
+         "team1": {
+          "teamId": 189,
+          "teamName": "Ireland Women",
+          "teamSName": "IREW",
+          "imageId": 839468
+         },
+         "team2": {
+          "teamId": 188,
+          "teamName": "Netherlands Women",
+          "teamSName": "NEDW",
+          "imageId": 776337
+         },
+         "venueInfo": {
+          "id": 1438500,
+          "ground": "Seven Districts Ground",
+          "city": "Ajman",
+          "timezone": "+04:00",
+          "latitude": "25.4016974",
+          "longitude": "55.557212"
+         },
+         "currBatTeamId": 189,
+         "seriesStartDt": "1794441600000",
+         "seriesEndDt": "1795737600000",
+         "isTimeAnnounced": true,
+         "stateTitle": "Complete",
+         "hideScoreStatus": "Match completed"
+        },
+        "matchScore": {
+         "team1Score": {
+          "inngs1": {
+           "inningsId": 1,
+           "runs": 162,
+           "wickets": 3,
+           "overs": 19.6
+          }
+         },
+         "team2Score": {
+          "inngs1": {
+           "inningsId": 2,
+           "runs": 118,
+           "wickets": 10,
+           "overs": 19.3
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "responseLastUpdated": "1795443600"
+}

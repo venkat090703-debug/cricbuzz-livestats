@@ -11,12 +11,13 @@ from utils import api_client as api
 class FakeResponse:
     """Minimal stand-in for ``requests.Response``."""
 
-    def __init__(self, status_code: int, body=None, text: str | None = None):
+    def __init__(self, status_code: int, body=None, text: str | None = None, headers=None):
         self.status_code = status_code
         if text is None:
             text = "" if body is None else json.dumps(body)
         self.text = text
         self.content = text.encode("utf-8")
+        self.headers = headers or {}
 
     def json(self):
         return json.loads(self.text)
@@ -39,7 +40,16 @@ def fake_http(monkeypatch):
     monkeypatch.setattr(api.requests, "get", fake_get)
     monkeypatch.setattr(api, "BACKOFF_SECONDS", 0)
     monkeypatch.setattr(api.time, "sleep", lambda _s: None)
-    return queue, calls
+    yield queue, calls
+    (api.API_CACHE_DIR / api._QUOTA_FILE).unlink(missing_ok=True)
+
+
+def quota_headers(remaining: int, limit: int = 200, reset: int = 86_400) -> dict:
+    return {
+        "X-RateLimit-Requests-Remaining": str(remaining),
+        "X-RateLimit-Requests-Limit": str(limit),
+        "X-RateLimit-Requests-Reset": str(reset),
+    }
 
 
 def test_success_sends_rapidapi_headers_and_saves_cache(fake_http):
@@ -162,12 +172,59 @@ def test_scorecard_uses_scard_first_then_hscard(fake_http):
         api._cache_file(f"/mcenter/v1/{mid}/{part}", None).unlink(missing_ok=True)
 
 
-def test_commentary_uses_hcomm(fake_http):
+def test_commentary_uses_leanback(fake_http):
     queue, calls = fake_http
     queue.append(FakeResponse(200, {"miniscore": {}}))
     api.get_commentary(7)
-    assert calls[-1]["url"].endswith("/mcenter/v1/7/hcomm")
-    api._cache_file("/mcenter/v1/7/hcomm", None).unlink(missing_ok=True)
+    assert calls[-1]["url"].endswith("/mcenter/v1/7/leanback")
+    api._cache_file("/mcenter/v1/7/leanback", None).unlink(missing_ok=True)
+
+
+def test_rate_limit_per_second_is_retried_not_quota(fake_http):
+    queue, calls = fake_http
+    msg = {"message": "You have exceeded the rate limit per second for your plan, BASIC"}
+    queue.extend([FakeResponse(429, msg), FakeResponse(200, {"ok": 1})])
+    assert api._request("/x", None) == {"ok": 1}
+    assert len(calls) == 2
+
+
+def test_quota_is_recorded_and_reserve_blocks_requests(fake_http, monkeypatch):
+    queue, calls = fake_http
+    monkeypatch.setattr(api, "QUOTA_RESERVE", 10)
+    queue.append(FakeResponse(200, {"ok": 1}, headers=quota_headers(150)))
+    api._request("/x", None)
+    status = api.get_quota_status()
+    assert (status["remaining"], status["limit"]) == (150, 200)
+
+    queue.append(FakeResponse(200, {"ok": 1}, headers=quota_headers(10)))
+    api._request("/x", None)
+    with pytest.raises(api.QuotaExceededError, match="kept in reserve"):
+        api._request("/x", None)
+    assert len(calls) == 2  # the third request was never sent
+
+
+def test_old_quota_status_expires_after_reset(fake_http):
+    queue, _ = fake_http
+    queue.append(FakeResponse(200, {"ok": 1}, headers=quota_headers(5, reset=0)))
+    api._request("/x", None)
+    import time
+
+    time.sleep(0.01)
+    assert api.get_quota_status() is None
+
+
+def test_fresh_saved_response_is_reused_without_a_request(fake_http):
+    queue, calls = fake_http
+    queue.append(FakeResponse(200, {"typeMatches": ["first"]}))
+    first = api._get("/matches/v1/live", max_age=600)
+    assert first["_source"] == "api" and "_cached_at" not in first
+    again = api._get("/matches/v1/live", max_age=600)
+    assert again["typeMatches"] == ["first"]
+    assert again["_cached_at"]  # reused copy says when it was fetched
+    assert len(calls) == 1
+    queue.append(FakeResponse(200, {"typeMatches": ["second"]}))
+    assert api._get("/matches/v1/live", max_age=0)["typeMatches"] == ["second"]
+    api._cache_file("/matches/v1/live", None).unlink()
 
 
 def test_top_stats_and_rankings_parameters(fake_http, monkeypatch):

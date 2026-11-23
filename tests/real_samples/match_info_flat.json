@@ -1,0 +1,85 @@
+{
+ "matchid": 161285,
+ "seriesid": 12543,
+ "seriesname": "India tour of New Zealand 2026",
+ "matchdesc": "1st Test",
+ "matchformat": "TEST",
+ "startdate": 1795039200000,
+ "enddate": 1795408861881,
+ "state": "Complete",
+ "status": "India opt to bowl",
+ "team1": {
+  "teamid": 13,
+  "teamname": "New Zealand",
+  "teamsname": "NZ"
+ },
+ "team2": {
+  "teamid": 2,
+  "teamname": "India",
+  "teamsname": "IND"
+ },
+ "venueinfo": {
+  "id": 45,
+  "ground": "Basin Reserve",
+  "city": "Wellington",
+  "country": "New Zealand",
+  "timezone": "+13:00",
+  "established": 0,
+  "capacity": "11,600",
+  "knownas": "",
+  "ends": "Vance Stand End, Scoreboard End",
+  "hometeam": "Wellington",
+  "floodlights": false,
+  "curator": "",
+  "profile": "",
+  "imageurl": "",
+  "groundlength": 0.0,
+  "groundwidth": 0.0,
+  "othersports": "",
+  "imageid": 0,
+  "latitude": "",
+  "longitude": "",
+  "isdefaultimage": false
+ },
+ "currbatteamid": 0,
+ "ismatchnotcovered": false,
+ "istournament": false,
+ "tossstatus": "India opt to bowl",
+ "seriesstartdt": 1792540800000,
+ "seriesenddt": 1796169600000,
+ "istimeannounced": false,
+ "statetitle": "",
+ "replacematchid": 0,
+ "livestreamenabled": false,
+ "isfantasyenabled": false,
+ "broadcastinfo": [
+  {
+   "country": "IN",
+   "broadcaster": [
+    {
+     "broadcasttype": "Streaming",
+     "value": "SonyLIV"
+    },
+    {
+     "broadcasttype": "TV",
+     "value": "Sony Sports Network"
+    }
+   ]
+  }
+ ],
+ "daynight": false,
+ "matchtype": "International",
+ "seriestype": "",
+ "shortstatus": "Draw",
+ "boundarytrackervalues": {
+  "boundarytrackervalue": []
+ },
+ "matchimageid": 1127460,
+ "islivestreamenabled": false,
+ "isfantasyhandbookenabled": false,
+ "isforecastenabled": true,
+ "ispollenabled": true,
+ "isdefaultimage": false,
+ "hidescorestatus": "Match completed",
+ "isnonprioritymatch": false
+}

@@ -441,5 +441,5 @@ LIVE_FIXTURES = {
     "/matches/v1/recent": LIVE_RECENT,
     "/matches/v1/upcoming": {"typeMatches": []},
     "/mcenter/v1/9001/scard": LIVE_SCORECARD,
-    "/mcenter/v1/9001/hcomm": LIVE_COMMENTARY,
+    "/mcenter/v1/9001/leanback": LIVE_COMMENTARY,
 }

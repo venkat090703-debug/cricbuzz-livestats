@@ -31,7 +31,12 @@ from utils import api_client as api  # noqa: E402
 from utils import etl  # noqa: E402
 from utils.config import get_api_key  # noqa: E402
 from utils.db_connection import DatabaseError, execute, run_query  # noqa: E402
-from utils.player_groups import TAG_LABELS, pick_search_result, wanted_players  # noqa: E402
+from utils.player_groups import (  # noqa: E402
+    TAG_LABELS,
+    normalize,
+    pick_search_result,
+    wanted_players,
+)
 
 
 def find_saved(name: str) -> dict | None:
@@ -79,6 +84,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--max-requests", type=int, default=None, help="stop before spending more than this"
     )
+    parser.add_argument(
+        "--only",
+        default="",
+        help='comma-separated names from the list, e.g. "MS Dhoni, Brian Lara"',
+    )
     return parser.parse_args()
 
 
@@ -90,6 +100,13 @@ def main() -> int:
         players = [p for p in players if "legend" in p["tags"]]
     elif args.group == "india":
         players = [p for p in players if p["team"] == "India" and set(p["tags"]) - {"legend"}]
+    if args.only:
+        wanted = {normalize(n) for n in args.only.split(",") if n.strip()}
+        players = [p for p in players if normalize(p["name"]) in wanted]
+        unknown = wanted - {normalize(p["name"]) for p in players}
+        if unknown:
+            print(f"[ERROR] Not in utils/player_groups.py: {', '.join(sorted(unknown))}")
+            return 1
 
     try:
         plan = [(p, find_saved(p["name"])) for p in players]

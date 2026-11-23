@@ -22,6 +22,9 @@ LEGENDS: list[tuple[str, str]] = [
     ("Sachin Tendulkar", "India"),
     ("MS Dhoni", "India"),
     ("Virat Kohli", "India"),
+    ("Rohit Sharma", "India"),
+    ("Jasprit Bumrah", "India"),
+    ("Bhuvneshwar Kumar", "India"),
     ("Rahul Dravid", "India"),
     ("Sourav Ganguly", "India"),
     ("Anil Kumble", "India"),
@@ -36,6 +39,7 @@ LEGENDS: list[tuple[str, str]] = [
     ("Adam Gilchrist", "Australia"),
     ("Steve Waugh", "Australia"),
     ("Matthew Hayden", "Australia"),
+    ("Brett Lee", "Australia"),
     # South Africa
     ("Jacques Kallis", "South Africa"),
     ("AB de Villiers", "South Africa"),
@@ -48,7 +52,7 @@ LEGENDS: list[tuple[str, str]] = [
     ("Curtly Ambrose", "West Indies"),
     # Sri Lanka
     ("Kumar Sangakkara", "Sri Lanka"),
-    ("Muttiah Muralitharan", "Sri Lanka"),
+    ("Muthiah Muralidaran", "Sri Lanka"),  # Cricbuzz's spelling (also "Muralitharan")
     ("Mahela Jayawardene", "Sri Lanka"),
     ("Sanath Jayasuriya", "Sri Lanka"),
     # Pakistan
@@ -214,7 +218,7 @@ def apply_preference(frame: pd.DataFrame, lookup: dict[str, list[str]]) -> pd.Da
     numeric = out.select_dtypes("number").columns.tolist()
     if numeric:
         priority = tags.map(lambda t: min((TAG_PRIORITY[x] for x in t), default=9))
-        values = out[numeric].astype(str).agg("|".join, axis=1)
+        values = out[numeric].map(repr).agg("|".join, axis=1)  # repr: NaN-safe
         tie_group = (values != values.shift()).cumsum()  # consecutive equal rows
         order = pd.DataFrame(
             {"group": tie_group, "priority": priority, "pos": range(len(out))}

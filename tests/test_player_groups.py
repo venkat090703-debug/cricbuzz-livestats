@@ -88,6 +88,11 @@ def test_apply_preference_tags_and_breaks_ties_only():
     # Different values: the query's order is never changed.
     ordered = pd.DataFrame({"full_name": ["Nobody", "Legend"], "runs": [200, 100]})
     assert list(apply_preference(ordered, lookup).full_name) == ["Nobody", "Legend"]
+    # Empty numbers (NaN / None) must not break the tie check (Q11's overall average).
+    gaps = pd.DataFrame(
+        {"full_name": ["Nobody", "Legend"], "runs": [10, 10], "avg": [float("nan")] * 2}
+    )
+    assert list(apply_preference(gaps, lookup).full_name) == ["Legend", "Nobody"]
     # No tagged player -> frame unchanged (no tags column).
     assert TAG_COLUMN not in apply_preference(ordered, {"Someone": ["legend"]}).columns
 

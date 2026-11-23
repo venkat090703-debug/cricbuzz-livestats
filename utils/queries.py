@@ -27,9 +27,18 @@ Dialect notes:
     Python functions on SQLite by utils/db_connection.py.
 """
 
+import re
 from datetime import date, timedelta
 
 LEVELS = ("Beginner", "Intermediate", "Advanced")
+
+# Keywords that must never appear in a playground query (outside string literals).
+_FORBIDDEN_SQL = re.compile(
+    r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|REPLACE|TRUNCATE|ATTACH|DETACH|PRAGMA|"
+    r"VACUUM|REINDEX|GRANT|REVOKE|MERGE|CALL|EXEC|EXECUTE|COPY|LOAD|HANDLER|LOCK|UNLOCK|"
+    r"SET|BEGIN|COMMIT|ROLLBACK|SAVEPOINT|RELEASE|INTO)\b",
+    re.IGNORECASE,
+)
 
 QUESTIONS: list[dict] = [
     # =====================================================================
@@ -910,6 +919,33 @@ ORDER BY p.full_name, l.yr, l.qtr;
                   "max_series": 5},
     },
 ]
+
+
+def validate_readonly_sql(sql: str) -> tuple[bool, str]:
+    """Check that a playground query is a single SELECT / WITH statement.
+
+    String literals and comments are removed before checking, so a value like
+    ``'Delete'`` inside quotes is fine, but ``DELETE FROM ...`` is rejected.
+    (The query is additionally run in a read-only DB session.)
+
+    Returns:
+        ``(True, cleaned_sql)`` or ``(False, reason)``.
+    """
+    cleaned = (sql or "").strip()
+    if not cleaned:
+        return False, "Please enter a query."
+    without_comments = re.sub(r"--[^\n]*|/\*.*?\*/", " ", cleaned, flags=re.DOTALL)
+    without_strings = re.sub(r"'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"", "''", without_comments)
+    body = without_strings.strip().rstrip(";").strip()
+    if ";" in body:
+        return False, "Only one statement is allowed (remove the extra ';')."
+    first_word = body.split(None, 1)[0].upper() if body else ""
+    if first_word not in ("SELECT", "WITH"):
+        return False, "Only SELECT or WITH queries are allowed in the playground."
+    forbidden = _FORBIDDEN_SQL.search(body)
+    if forbidden:
+        return False, f"The keyword '{forbidden.group(1).upper()}' is not allowed - read-only queries only."
+    return True, without_comments.strip().rstrip(";")
 
 
 def get_question(question_id: int) -> dict:

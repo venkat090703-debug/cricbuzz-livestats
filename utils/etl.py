@@ -201,7 +201,9 @@ def parse_match_list(data) -> list[dict]:
                     "series_id": to_int(pick(info, "seriesId") or pick(wrapper, "seriesId"), None),
                     "series_name": pick(info, "seriesName") or pick(wrapper, "seriesName", default=""),
                     "match_desc": pick(info, "matchDesc", default=""),
-                    "format": normalize_format(pick(info, "matchFormat")),
+                    # League / domestic T20s are not T20 *Internationals*.
+                    "format": normalize_format(pick(info, "matchFormat"))
+                    if str(category).lower().startswith(("international", "women")) else None,
                     "raw_format": pick(info, "matchFormat", default=""),
                     "category": category,
                     "team1_id": to_int(pick(team1, "teamId", "id"), None),

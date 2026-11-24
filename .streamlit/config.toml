@@ -12,3 +12,5 @@ gatherUsageStats = false
 
 [server]
 runOnSave = false
+# Start the web server straight away (no first-run e-mail prompt in the console).
+headless = true

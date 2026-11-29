@@ -1,11 +1,12 @@
 # Core dependencies for Cricbuzz LiveStats
-streamlit>=1.37        # multi-page dashboard (st.fragment, st.page_link)
-requests>=2.31         # HTTP client for the RapidAPI Cricbuzz API
-charset-normalizer>=3  # response decoding used by requests
-pandas>=2.0            # dataframes
-plotly>=5.18           # interactive charts
-SQLAlchemy>=2.0        # database-agnostic connection layer
-python-dotenv>=1.0     # load secrets from .env
+# Minimum versions = the versions the app is tested with (Python 3.13).
+streamlit>=1.67,<2         # cell selection, st.dialog(on_dismiss), width="stretch"
+requests>=2.32,<3          # HTTP client for the RapidAPI Cricbuzz API
+charset-normalizer>=3,<4   # response decoding used by requests
+pandas>=3.1,<4             # dataframes
+plotly>=7.1,<8             # interactive charts
+SQLAlchemy>=2.1,<3         # database-agnostic connection layer
+python-dotenv>=1.0,<2      # load secrets from .env (st.secrets is used on Streamlit Cloud)
 
 # Optional database drivers (uncomment the one you need):
 # pymysql>=1.1           # MySQL      -> DB_URL=mysql+pymysql://user:pass@host:3306/cricbuzz

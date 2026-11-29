@@ -6,6 +6,9 @@
 *.db
 *.db-journal
 *.sqlite3
+# ...except the app's own SQLite database, so the deployed app (Streamlit
+# Community Cloud) starts with the real players and sample data.
+!database/cricbuzz.db
 
 # Cached API responses (keep the folder, ignore the JSON files)
 data/api_cache/*

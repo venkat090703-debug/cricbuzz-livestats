@@ -1,6 +1,9 @@
 # Secrets
 .env
 .streamlit/secrets.toml
+# Notes with API keys (e.g. "... rapid api keys.txt") must never be pushed
+*keys*.txt
+*key*.txt
 
 # Databases
 *.db

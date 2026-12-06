@@ -5,6 +5,11 @@ A multi-page **Streamlit** dashboard that combines live cricket data from the
 questions** (beginner → advanced), interactive **Plotly** charts and full
 **CRUD** operations.
 
+### 🔗 Live app: **https://cricbuzz-livestats-edeqq4nbl6vlgnutqw9jaz.streamlit.app/**
+
+Hosted free on Streamlit Community Cloud. If it says the app is asleep, click
+**"Yes, get this app back up!"** and wait about 30 seconds.
+
 ---
 
 ## 📑 Contents
